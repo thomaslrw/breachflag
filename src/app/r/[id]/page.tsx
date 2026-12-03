@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { headers, cookies } from "next/headers";
 import { Suspense } from "react";
-import { FixPanel } from "@/app/dashboard/scans/[id]/fix-panel";
+import { FixPanel, FixPromptPreview } from "@/app/dashboard/scans/[id]/fix-panel";
 import { scanMyApp } from "@/app/login/actions";
 import { LegalPage } from "@/components/legal-page";
 import { findingAnchor, ReportFindings, SEVERITY } from "@/components/report-findings";
@@ -74,7 +74,7 @@ function Gone() {
 async function load(id: string): Promise<Row | null> {
   if (id === DEMO_ID) {
     return {
-      created_at: new Date().toISOString(),
+      created_at: "2026-01-01T00:00:00Z", // never checked for the demo; a fixed value keeps the page prerenderable
       repo: `you/${sample.app}`,
       files_scanned: sample.filesScanned,
       checks_run: sample.checksRun,
@@ -217,12 +217,9 @@ async function Results({ params }: { params: Promise<{ id: string }> }) {
                   </span>
                 )}
               </p>
-              <p className="mt-4 text-sm text-zinc-400">
-                Your free fix prompt covers all {n}.{" "}
-                <a href="#fix" className="text-zinc-200 underline underline-offset-4 hover:text-white">
-                  Get the fix prompt
-                </a>
-              </p>
+              <div className="mt-4 flex min-h-0 flex-1 flex-col border-t border-zinc-800 pt-4">
+                <FixPromptPreview prompt={prompt} count={n} />
+              </div>
             </>
           ) : (
             <p className="mt-5 border-t border-zinc-800 pt-4 text-zinc-300">Nothing to fix in the code on your computer.</p>
