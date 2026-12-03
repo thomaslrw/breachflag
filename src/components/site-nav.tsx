@@ -7,7 +7,8 @@ import { RuleBanner } from "@/components/rule-banner";
 
 // The header on every public page: the rule change banner, then the logo,
 // the info pages, the GitHub star and Sign in. On phones the info pages sit
-// in a Menu dropdown (no JavaScript needed).
+// in a Menu dropdown (no JavaScript needed). `minimal` keeps only the logo
+// and the GitHub star, for pages with one job (the free check's results).
 export const NAV_LINKS = [
   { href: "/checks", label: "Checks" },
   { href: "/rule-changes", label: "Rule changes" },
@@ -18,7 +19,7 @@ export const NAV_LINKS = [
 
 const LINK = "rounded-lg px-3 py-1.5 text-sm text-zinc-400 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600";
 
-export function SiteNav() {
+export function SiteNav({ minimal = false }: { minimal?: boolean }) {
   return (
     <header>
       <Suspense fallback={null}>
@@ -29,6 +30,9 @@ export function SiteNav() {
           <LogoMark height={16} />
           BreachFlag
         </Link>
+        {minimal ? (
+          <GitHubStar />
+        ) : (
         <div className="flex items-center gap-1">
           <div className="hidden items-center gap-1 lg:flex">
             {NAV_LINKS.map((l) => (
@@ -54,6 +58,7 @@ export function SiteNav() {
             Sign in
           </Link>
         </div>
+        )}
       </nav>
     </header>
   );

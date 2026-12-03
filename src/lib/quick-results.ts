@@ -123,23 +123,34 @@ const ANALYTICS = /analytics|tag manager|hotjar|meta pixel|facebook|tiktok|mixpa
 
 /**
  * What the free check couldn't see that matters most for this app, from what
- * it found. Plain sentences, most important first, at most three.
+ * it found: a short lead ("Your Git history.") and one or two plain sentences.
+ * Always three, most important first.
  */
-export function blindSpots(findings: { checkId: string }[], vendors: string[]): string[] {
+export type BlindSpot = { lead: string; text: string };
+
+export function blindSpots(findings: { checkId: string }[], vendors: string[]): BlindSpot[] {
   const has = (prefix: string) => findings.some((f) => f.checkId.startsWith(prefix));
-  const uses = (re: RegExp) => vendors.some((v) => re.test(v));
-  const out: string[] = [];
+  const named = (re: RegExp) => vendors.filter((v) => re.test(v));
+  const trackers = named(ANALYTICS).map((v) => v.split(" / ")[0]);
+  const out: BlindSpot[] = [];
   if (has("KEY-"))
-    out.push("You had a secret key in your code. If it was ever pushed, it's still in your Git history even after you delete it. Only the full scan looks there.");
-  if (uses(/supabase/i))
-    out.push("Your live Supabase rules can be different from the files in your code. The free check can't see what's actually switched on.");
-  if (has("CKS-") || uses(ANALYTICS))
-    out.push("Your app loads trackers. Only a visit to your live site shows what really runs before someone clicks Accept.");
-  if (uses(/stripe|paddle|lemon/i) && out.length < 3)
-    out.push("You take payments. Your checkout, refund and cancellation pages are on the live site, which the free check can't open.");
-  if (out.length < 3)
-    out.push("Your privacy policy and terms were never read. The full scan has an AI review them against what your app really does.");
-  if (out.length < 3)
-    out.push("Your site's security headers, certificate and exposed files can only be checked from the outside, on the live site.");
-  return out.slice(0, 3);
+    out.push({ lead: "Your Git history.", text: "You had a secret key in your code. If it was ever pushed, it's still there after you delete it." });
+  if (named(/supabase/i).length)
+    out.push({ lead: "Your live database rules.", text: "Your live Supabase rules can be different from the files in your code. The free check can't see what's switched on." });
+  if (trackers.length || has("CKS-"))
+    out.push({
+      lead: "Your live site.",
+      text: `Your app loads ${trackers.length ? listWords(trackers.slice(0, 2)) : "trackers"}. Only a visit shows what runs before someone clicks Accept.`,
+    });
+  if (named(/stripe|paddle|lemon/i).length)
+    out.push({ lead: "Your checkout.", text: "Your refund and cancellation pages are on your live site, which the free check can't open." });
+  if (!has("KEY-"))
+    out.push({ lead: "Your Git history.", text: "Keys and passwords deleted from your code can still be in its history. The free check doesn't look there." });
+  out.push({ lead: "Your privacy policy and terms.", text: "They were never read. The full scan has an AI check them against what your app really does." });
+  out.push({ lead: "Your live site.", text: "Security headers, your certificate and exposed files can only be checked from the outside." });
+  // One line per lead, first wins.
+  const seen = new Set<string>();
+  return out.filter((b) => !seen.has(b.lead) && seen.add(b.lead)).slice(0, 3);
 }
+
+const listWords = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}` : xs[0]);

@@ -8,7 +8,21 @@ const BUTTON =
 // "Fix with your AI": one prompt to paste into the user's own coding agent.
 // BreachFlag only reads the repository; the user's agent makes the changes.
 // `scanAgain` is the page's own scan button, shown as the last step.
-export function FixPanel({ prompt, count, scanAgain }: { prompt: string; count: number; scanAgain?: ReactNode }) {
+export function FixPanel({
+  prompt,
+  count,
+  scanAgain,
+  quiet = false,
+  steps,
+}: {
+  prompt: string;
+  count: number;
+  scanAgain?: ReactNode;
+  /** Outline buttons, so a paid button elsewhere on the page stands out. */
+  quiet?: boolean;
+  /** Replaces step 3 (scan again). */
+  steps?: ReactNode;
+}) {
   const [copied, setCopied] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -33,13 +47,19 @@ export function FixPanel({ prompt, count, scanAgain }: { prompt: string; count: 
           <span className="text-zinc-200">2.</span> Paste it into Claude, Cursor, Lovable, Base44, Bolt or whatever builds your app,
           and let it make the changes.
         </li>
-        <li>
-          <span className="text-zinc-200">3.</span> Once the changes are pushed, scan again to see what&apos;s fixed.
-        </li>
+        {steps ?? (
+          <li>
+            <span className="text-zinc-200">3.</span> Once the changes are pushed, scan again to see what&apos;s fixed.
+          </li>
+        )}
       </ol>
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <button type="button" onClick={copy} className={`${BUTTON} bg-white text-zinc-900 hover:bg-zinc-200`}>
-          {copied ? "Copied" : "Copy fix prompt"}
+        <button
+          type="button"
+          onClick={copy}
+          className={`${BUTTON} ${quiet ? "border border-zinc-600 text-zinc-100 hover:bg-zinc-900" : "bg-white text-zinc-900 hover:bg-zinc-200"}`}
+        >
+          {copied ? (quiet ? "Copied. Paste it into your AI." : "Copied") : "Copy fix prompt"}
         </button>
         <button
           type="button"

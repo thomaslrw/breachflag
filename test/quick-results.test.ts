@@ -47,11 +47,10 @@ test("quick results: most serious first, and pages expire", () => {
 
 test("quick results: what the free check couldn't see follows what it found", async () => {
   const { blindSpots } = await import("../src/lib/quick-results");
-  const a = blindSpots([{ checkId: "KEY-01" }], ["Supabase", "Hotjar"]);
-  assert.equal(a.length, 3);
-  assert.match(a[0], /Git history/);
-  assert.match(a[1], /Supabase/);
-  assert.match(a[2], /Accept/);
+  const a = blindSpots([{ checkId: "KEY-01" }], ["Supabase", "Google Analytics / Tag Manager", "Hotjar", "Stripe"]);
+  assert.deepEqual(a.map((b) => b.lead), ["Your Git history.", "Your live database rules.", "Your live site."]);
+  assert.match(a[2].text, /Google Analytics and Hotjar/);
   const b = blindSpots([], []);
-  assert.equal(b.length, 2, "always something to say");
+  assert.equal(b.length, 3, "always three, even with nothing found");
+  assert.equal(new Set(b.map((x) => x.lead)).size, 3, "no lead twice");
 });

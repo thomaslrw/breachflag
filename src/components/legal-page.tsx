@@ -13,24 +13,28 @@ export function LegalPage({
   dated = true,
   wide = false,
   aside,
+  minimalNav = false,
 }: {
-  title: string;
+  /** Left out when the page writes its own heading. */
+  title?: string;
   children: ReactNode;
   /** Show the legal pages' "Last updated" date. Off for guides and reports. */
   dated?: boolean;
   wide?: boolean;
   aside?: ReactNode;
+  /** Logo and GitHub star only, for pages with one job. */
+  minimalNav?: boolean;
 }) {
   const body = (
     <div className={wide || aside ? "min-w-0" : "min-w-0 max-w-3xl"}>
-      <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
-      {dated && <p className="mt-2 text-sm text-zinc-500">Last updated {BUSINESS.legalUpdated}</p>}
-      <div className="legal mt-8 flex flex-col gap-4 leading-relaxed text-zinc-700 dark:text-zinc-300">{children}</div>
+      {title && <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>}
+      {title && dated && <p className="mt-2 text-sm text-zinc-500">Last updated {BUSINESS.legalUpdated}</p>}
+      <div className={`legal ${title ? "mt-8" : ""} flex flex-col gap-4 leading-relaxed text-zinc-700 dark:text-zinc-300`}>{children}</div>
     </div>
   );
   return (
     <>
-      <SiteNav />
+      <SiteNav minimal={minimalNav} />
       <main className={`${CONTAINER} flex-1 py-12`}>
         {aside ? (
           <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_24rem] xl:gap-16">
