@@ -28,6 +28,9 @@ export function SiteFooter() {
           <Link href="/terms" className="underline-offset-4 hover:underline">
             Terms
           </Link>
+          <Link href="/data-processing" className="underline-offset-4 hover:underline">
+            Data processing
+          </Link>
           <Link href="/accessibility" className="underline-offset-4 hover:underline">
             Accessibility
           </Link>
