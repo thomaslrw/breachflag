@@ -8,7 +8,7 @@ export const BUSINESS = {
   icoNumber: "ZC280425",
   /** Contact email, shown in the footer, legal pages and security.txt. */
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "contact@breachflag.com",
-  legalUpdated: "1 December 2026",
+  legalUpdated: "3 December 2026",
   /** Recorded with each agreement to the terms. Change when the terms change. */
   termsVersion: "2026-12-01",
 };

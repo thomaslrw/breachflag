@@ -9,6 +9,7 @@ import { runScan, UserFacingError, type ScanRow } from "./run-scan";
 import { queueDailyScans } from "./watch";
 import { sendWeeklyEmails } from "./notify";
 import { runRegulationUpdates } from "./regulations";
+import { KEEP_DAYS } from "@/lib/quick-results";
 
 // Error tracking with Sentry. Only unexpected errors are sent,
 // tagged with the scan id, never repository contents.
@@ -39,6 +40,14 @@ async function failStuckScans() {
     .lt("started_at", cutoff)
     .select("id");
   if (data?.length) log("marked stuck scans as failed", { count: data.length });
+}
+
+async function deleteOldQuickResults(): Promise<number> {
+  const cutoff = new Date(Date.now() - KEEP_DAYS * 86_400_000).toISOString();
+  const { data, error } = await db.from("quick_results").delete().lt("created_at", cutoff).select("id");
+  // Before migration 0024 has run the table doesn't exist yet: nothing to do.
+  if (error) return 0;
+  return data?.length ?? 0;
 }
 
 async function tick(): Promise<boolean> {
@@ -88,6 +97,13 @@ async function main() {
         .catch((e) => {
           log("weekly email failed", { error: String(e) });
           report(e, "weekly-email");
+        });
+      // Results pages from the free check are deleted after 30 days.
+      await deleteOldQuickResults()
+        .then((n) => n && log("deleted old quick results", { count: n }))
+        .catch((e) => {
+          log("quick results cleanup failed", { error: String(e) });
+          report(e, "quick-results-cleanup");
         });
       // Runs at most once a day; the check lives in the database.
       await runRegulationUpdates(db)

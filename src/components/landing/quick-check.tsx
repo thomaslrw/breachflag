@@ -6,7 +6,7 @@
 // which works as it is when pasted in the app's own project.
 import { useState } from "react";
 
-const PROMPT = "Run npx breachflag on my app and fix everything high";
+const PROMPT = "Run npx breachflag on my app";
 
 function CopyButton({ text, label }: { text: string; label: string }) {
   const [done, setDone] = useState(false);
@@ -37,7 +37,7 @@ export function QuickCheck() {
       <p className="mt-1 text-sm text-zinc-400">Paste this into Claude, Cursor or any AI coding assistant:</p>
       <div className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-zinc-800 bg-black px-3 py-2.5">
         <code className="text-[13px] text-zinc-100">
-          Run npx breachflag on <span className="text-red-400">[my app]</span> and fix everything high
+          Run npx breachflag on <span className="text-red-400">[my app]</span>
         </code>
         <CopyButton text={PROMPT} label="Copy the prompt" />
       </div>

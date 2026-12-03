@@ -88,6 +88,17 @@ export default function PrivacyPage() {
         <code>--no-telemetry</code>, <code>DO_NOT_TRACK=1</code> or <code>BREACHFLAG_TELEMETRY=0</code>.
       </p>
       <p>
+        <strong>Results pages for the free check.</strong> When an AI assistant (such as Claude Code or Cursor) runs{" "}
+        <code>npx breachflag</code>, the check saves its results to a private page on breachflag.com and the
+        assistant shows you the link. The page holds the GitHub repository name, how many files were read and
+        checks run, the services found, and each issue found: its check ID, severity, title, explanation, fix,
+        file path, line number and a short excerpt with any secrets redacted. It never holds your code or a
+        secret. The link contains a long random code, so only people you share it with can open it, and search
+        engines are asked not to index it. We delete results pages after 30 days. We use them only to show you
+        your results. To keep everything on your own computer instead, run it with <code>--no-upload</code>{" "}
+        or set <code>BREACHFLAG_UPLOAD=0</code>.
+      </p>
+      <p>
         We also publish statistics built from all scans, such as how often an issue appears or which building
         tools have which issues. They are counts and percentages only and never identify you or your app.
       </p>

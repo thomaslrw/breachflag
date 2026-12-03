@@ -14,7 +14,7 @@ BreachFlag scans apps built with Lovable, Base44, Bolt, Cursor and Claude Code f
 
 **Easiest:** open your app in Claude Code, Cursor or any AI coding assistant and ask:
 
-> Run npx breachflag on my app and fix everything high
+> Run npx breachflag on my app
 
 It runs the scan, reads the report and starts fixing.
 
@@ -24,7 +24,7 @@ It runs the scan, reads the report and starts fixing.
 npx breachflag
 ```
 
-It checks your code on your own computer. Nothing is uploaded and no account is needed.
+It checks your code on your own computer. Your code is never uploaded and no account is needed. In an AI assistant, you get the totals and a private link to the full breakdown and a fix prompt on breachflag.com (add `--no-upload` to skip the link).
 
 > **Needs Node.js.** If you get "command not found", install the LTS version free from [nodejs.org](https://nodejs.org) (about 2 minutes), then restart your terminal or AI assistant and try again. Or skip it and run the [full scan on breachflag.com](https://breachflag.com) with GitHub instead, no Node.js needed.
 
@@ -55,7 +55,7 @@ Test folders and fixtures are always skipped.
 
 | | `npx breachflag` (free) | [breachflag.com](https://breachflag.com) full scan |
 | --- | --- | --- |
-| Where it runs | Your computer. Nothing uploaded | BreachFlag's servers, read-only GitHub access |
+| Where it runs | Your computer. Your code is never uploaded | BreachFlag's servers, read-only GitHub access |
 | Checks | About 280 code checks | All 442 |
 | Keys, database rules, cookies, privacy, payments, accessibility in your code | ✅ | ✅ |
 | A fix for every issue | ✅ | ✅ |
@@ -63,7 +63,7 @@ Test folders and fixtures are always skipped.
 | Git history: keys you deleted but never revoked | | ✅ |
 | AI review of your privacy policy, terms and copy | | ✅ |
 | Public record and package vulnerability checks | | ✅ |
-| One prompt that fixes everything | | ✅ |
+| One prompt that fixes everything | ✅ (on your results page) | ✅ |
 | Daily monitoring and alerts | | ✅ |
 | Price | Free forever | £4.99 a month (£49 a year) for your first app, £3.99 (£39) for each extra one |
 
