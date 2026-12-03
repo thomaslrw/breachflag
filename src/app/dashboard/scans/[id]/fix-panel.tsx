@@ -80,7 +80,7 @@ export function FixPanel({
           value={prompt}
           aria-label="Fix prompt"
           onFocus={(e) => e.currentTarget.select()}
-          className="mt-4 h-72 w-full resize-y glass-inset rounded-lg p-3 font-mono text-xs text-zinc-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
+          className="scroll-quiet mt-4 h-72 w-full resize-y glass-inset rounded-lg p-3 font-mono text-xs text-zinc-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
         />
       )}
     </div>
@@ -119,7 +119,7 @@ export function FixPromptPreview({ prompt, count }: { prompt: string; count: num
         value={prompt}
         aria-label="Fix prompt"
         onFocus={(e) => e.currentTarget.select()}
-        className="mt-3 min-h-36 w-full flex-1 resize-none lg:min-h-20 glass-inset rounded-lg p-3 font-mono text-xs leading-relaxed text-zinc-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
+        className="scroll-quiet mt-3 min-h-36 w-full flex-1 resize-none lg:min-h-20 glass-inset rounded-lg p-3 font-mono text-xs leading-relaxed text-zinc-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
       />
     </div>
   );
