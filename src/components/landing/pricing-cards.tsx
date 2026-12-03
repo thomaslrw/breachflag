@@ -12,8 +12,8 @@ import { CURRENCY_COOKIE, priceLabel, type Currency } from "@/lib/prices";
 const FREE = [
   "About 280 code checks on your own computer",
   "Run it yourself or through Claude, Cursor or any coding agent",
-  "Your agent explains each issue and can fix it",
-  "No sign-up, nothing uploaded",
+  "A private results page with every issue and a prompt that fixes them",
+  "No sign-up, and your code never leaves your computer",
 ];
 
 const MONITORING = [
@@ -71,8 +71,8 @@ export function PricingCards({ initial }: { initial: Currency }) {
           <div className="mt-8 rounded-lg border border-zinc-800 bg-black p-4">
             <p className="text-sm text-zinc-400">Or paste this into Claude, Cursor or any coding agent:</p>
             <div className="mt-2 flex items-center justify-between gap-3">
-              <code className="text-[13px] text-zinc-100">Run npx breachflag on my app and fix everything high</code>
-              <CopyButton text="Run npx breachflag on my app and fix everything high" />
+              <code className="text-[13px] text-zinc-100">Run npx breachflag on my app</code>
+              <CopyButton text="Run npx breachflag on my app" />
             </div>
           </div>
           <p className="mt-auto pt-6 text-sm text-zinc-500">

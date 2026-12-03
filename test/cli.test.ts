@@ -6,8 +6,9 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 
 const cli = "packages/cli/dist/cli.js";
-// Tests never send usage counts.
+// Tests never send usage counts or save results pages.
 process.env.BREACHFLAG_TELEMETRY = "0";
+process.env.BREACHFLAG_UPLOAD = "0";
 
 test("cli: builds into one file with no outside packages", () => {
   execFileSync("node", ["packages/cli/build.mjs"], { stdio: "ignore" });
@@ -117,4 +118,42 @@ test("cli: an empty folder is an error, not an all-clear", () => {
   const out = spawnSync("node", [cli, dir, "--no-agent"], { encoding: "utf8" });
   assert.equal(out.status, 2);
   assert.match(out.stderr, /No app code found/);
+});
+
+test("cli: in an AI assistant, saves a results page and prints only the summary and link", async () => {
+  process.env.BREACHFLAG_CLI_NO_RUN = "1";
+  const { agentLinkReport } = await import("../packages/cli/src/agent");
+  const { saveResults, uploadOff } = await import("../packages/cli/src/results");
+  delete process.env.BREACHFLAG_CLI_NO_RUN;
+  assert.equal(uploadOff({}), false);
+  assert.equal(uploadOff({ BREACHFLAG_UPLOAD: "0" }), true);
+
+  const findings = [
+    { checkId: "CKS-01", severity: "med" as const, title: "Analytics before consent", detail: "d", fix: "f" },
+    { checkId: "KEY-01", severity: "high" as const, title: "Stripe secret key in the code", detail: "d", fix: "Revoke it.", file: "src/pay.ts", line: 4, evidence: "sk_live_…" },
+    { checkId: "PRV-01", severity: "low" as const, title: "No privacy policy link", detail: "d", fix: "f" },
+  ];
+  const link = "https://breachflag.com/r/AAAAAAAAAAAAAAAAAAAAAA";
+  const out = agentLinkReport({ version: "0.7.0", where: "sam/app", filesScanned: 12, findings, link });
+  assert.match(out, /BreachFlag found 1 high, 1 medium and 1 low issues\./);
+  assert.match(out, /Top priority \(High\): Stripe secret key in the code \(`src\/pay\.ts:4`\)/);
+  assert.match(out, /Full breakdown and fix prompt: https:\/\/breachflag\.com\/r\//);
+  assert.ok(!out.includes("Revoke it."), "fixes stay on the page");
+  assert.ok(!out.includes("Analytics before consent"), "other issues stay on the page");
+  assert.ok(!out.includes("sk_live"), "no excerpts in the agent output");
+  assert.match(agentLinkReport({ version: "0.7.0", where: "x", filesScanned: 1, findings: [], link }), /found no issues/);
+
+  let sent: Record<string, unknown> | undefined;
+  const ok = (async (_url: string, init: RequestInit) => {
+    sent = JSON.parse(String(init.body));
+    return Response.json({ id: "AAAAAAAAAAAAAAAAAAAAAA", url: link }, { status: 201 });
+  }) as typeof fetch;
+  const payload = { version: "0.7.0", repo: "sam/app", filesScanned: 12, checksRun: 280, checksTotal: 442, counts: { high: 1, med: 1, low: 1 }, vendors: ["Stripe"], findings };
+  assert.equal(await saveResults(payload, ok), link);
+  assert.deepEqual(Object.keys((sent?.findings as object[])[1]).sort(), ["checkId", "detail", "evidence", "file", "fix", "line", "severity", "title"]);
+  assert.equal(await saveResults(payload, (async () => { throw new Error("offline"); }) as typeof fetch), null, "offline falls back");
+  assert.equal(await saveResults(payload, (async () => Response.json({ url: "https://evil.example/r/x" })) as typeof fetch), null, "only breachflag.com links");
+
+  const local = spawnSync("node", [cli, "test/fixtures/leaky-app", "--agent"], { encoding: "utf8" });
+  assert.match(local.stdout, /## Details for fixing/, "with uploads off, the full report prints here");
 });

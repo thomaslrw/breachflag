@@ -7,7 +7,8 @@ import { spawn } from "node:child_process";
 import { scanRepository } from "../../../src/scanner";
 import { CATALOG } from "../../../src/lib/catalog";
 import type { Finding, Severity } from "../../../src/scanner/types";
-import { agentReport, runByAgent } from "./agent";
+import { agentLinkReport, agentReport, runByAgent } from "./agent";
+import { saveResults, uploadOff } from "./results";
 import { sendTelemetry, telemetryOff } from "./telemetry";
 
 declare const __VERSION__: string;
@@ -18,15 +19,19 @@ Usage
   npx breachflag [folder] [options]
 
 Scans the app in [folder] (default: this folder) on your computer.
-Nothing is uploaded and no account is needed.
+Your code is never uploaded and no account is needed.
 
 Options
   --full            Open the full scan for this app in your browser
   --json            Print the results as JSON
-  --agent           Print a markdown table for an AI assistant to pass on.
-                    On by default when Claude Code, Cursor, Codex or a
-                    similar tool runs the command
+  --agent           Print a short summary for an AI assistant to pass on,
+                    with a private link to the full results on
+                    breachflag.com. On by default when Claude Code, Cursor,
+                    Codex or a similar tool runs the command
   --no-agent        Always print the normal terminal output
+  --no-upload       In agent mode, print the full report here instead of
+                    saving it to a private results page (also
+                    BREACHFLAG_UPLOAD=0)
   --no-telemetry    Don't send anonymous usage counts (also DO_NOT_TRACK=1)
   --fail-on <level> Exit with code 1 if anything this serious is found
                     (high, med or low). Handy in CI.
@@ -40,6 +45,11 @@ Anonymous usage counts: after each scan the CLI sends its version, how many
 issues it found, which checks found them (like KEY-01) and which AI builder
 the app seems to use. Never code, file names, repository names or anything
 about you. Turn off with --no-telemetry, DO_NOT_TRACK=1 or BREACHFLAG_TELEMETRY=0.
+
+Results pages (agent mode only): the issues found (check IDs, titles, fixes,
+file paths, lines and short redacted excerpts) and the repository name are
+saved to a private page at breachflag.com/r/<id>, deleted after 30 days.
+Never your code or any secret. Keep them local with --no-upload.
 `;
 
 const ORDER: Severity[] = ["high", "med", "low"];
@@ -143,6 +153,7 @@ function parse(argv: string[]) {
     json: false,
     full: false,
     agent: runByAgent(),
+    upload: !uploadOff(),
     telemetry: !telemetryOff(),
     color: Boolean(process.stdout.isTTY) && !process.env.NO_COLOR,
     failOn: undefined as Severity | undefined,
@@ -155,6 +166,7 @@ function parse(argv: string[]) {
     else if (a === "--full") opts.full = true;
     else if (a === "--agent") opts.agent = true;
     else if (a === "--no-agent") opts.agent = false;
+    else if (a === "--no-upload") opts.upload = false;
     else if (a === "--no-telemetry") opts.telemetry = false;
     else if (a === "--no-color") opts.color = false;
     else if (a === "--fail-on") {
@@ -213,6 +225,33 @@ async function main() {
   }
 
   if (opts.agent) {
+    const link = opts.upload
+      ? await saveResults({
+          version: __VERSION__,
+          repo,
+          filesScanned: result.filesScanned,
+          checksRun: result.checksRun,
+          checksTotal: CATALOG.length,
+          counts: result.counts,
+          vendors: result.vendors,
+          findings,
+        })
+      : null;
+    if (link) {
+      console.log(
+        agentLinkReport({
+          version: __VERSION__,
+          where: repo ?? opts.dir,
+          filesScanned: result.filesScanned,
+          findings,
+          link,
+        }),
+      );
+      process.exitCode = failed ? 1 : 0;
+      await counted;
+      return;
+    }
+    // Not saved (--no-upload, offline or blocked): everything goes here instead.
     console.log(
       agentReport({
         version: __VERSION__,
