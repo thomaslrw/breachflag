@@ -86,3 +86,41 @@ export function FixPanel({
     </div>
   );
 }
+
+/**
+ * A small, always-open view of the fix prompt with its own Copy button, for
+ * tight spaces (the results card on the free check's page). It fills the
+ * height it's given; the rest of the prompt scrolls.
+ */
+export function FixPromptPreview({ prompt, count }: { prompt: string; count: number }) {
+  const [copied, setCopied] = useState(false);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(prompt);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      // Clipboard blocked: the prompt is on screen to select by hand.
+    }
+  }
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm text-zinc-500">Fix prompt for all {count} issues</p>
+        <button type="button" onClick={copy} className={`${BUTTON} shrink-0 border border-zinc-600 text-zinc-100 hover:bg-zinc-900`}>
+          {copied ? "Copied" : "Copy fix prompt"}
+        </button>
+      </div>
+      <p className="sr-only" aria-live="polite">
+        {copied ? "Fix prompt copied. Paste it into your AI." : ""}
+      </p>
+      <textarea
+        readOnly
+        value={prompt}
+        aria-label="Fix prompt"
+        onFocus={(e) => e.currentTarget.select()}
+        className="mt-3 min-h-36 w-full flex-1 resize-none lg:min-h-20 glass-inset rounded-lg p-3 font-mono text-xs leading-relaxed text-zinc-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
+      />
+    </div>
+  );
+}
