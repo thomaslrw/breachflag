@@ -11,7 +11,6 @@ import {
   addedAppEmail,
   canScan,
   CURRENCY_COOKIE,
-  checkoutCurrency,
   customerFor,
   grantFromSession,
   isFreeAccount,
@@ -19,7 +18,6 @@ import {
   protectionBundle,
   removeApp,
   stripe,
-  stripePrice,
   type PlanId,
 } from "@/lib/billing";
 import { cookies, headers } from "next/headers";
@@ -27,6 +25,7 @@ import { verifySite } from "@/lib/site-verify";
 import { hostIsPublic, normaliseSiteUrl } from "@/lib/url-safety";
 import { randomBytes } from "node:crypto";
 import { createClient } from "@/lib/supabase/server";
+import { monitoringCheckoutUrl } from "@/lib/checkout";
 import { DISMISS_REASONS } from "@/lib/dismiss-reasons";
 import { CUSTOMER_VIEW_COOKIE, customerViewReady, inCustomerView } from "@/lib/customer-view";
 
@@ -272,34 +271,14 @@ export async function startCheckout(formData: FormData) {
   if (await protectionBundle(admin, user.id, test)) redirect(`/dashboard/buy?repo=${encodeURIComponent(repo)}`);
   const base = await origin();
   const chosen = String(formData.get("currency") ?? "") || (await cookies()).get(CURRENCY_COOKIE)?.value;
-  const currency = await checkoutCurrency(admin, user.id, (await headers()).get("x-vercel-ip-country"), chosen, test);
-  let url: string | null = null;
-  try {
-    const customer = await customerFor(admin, user, test);
-    const meta = { user_id: user.id, repo, plan, kind: "bundle" };
-    const session = await stripe(test).checkout.sessions.create({
-      mode: PLANS[plan].mode,
-      customer,
-      client_reference_id: user.id,
-      line_items: [{ price: await stripePrice("first", plan, currency, test), quantity: 1 }],
-      metadata: meta,
-      subscription_data: { metadata: meta },
-      automatic_tax: { enabled: process.env.STRIPE_AUTOMATIC_TAX === "true" },
-      ...(process.env.STRIPE_AUTOMATIC_TAX === "true" ? { customer_update: { address: "auto" as const } } : {}),
-      consent_collection: { terms_of_service: "required" },
-      custom_text: {
-        terms_of_service_acceptance: {
-          message:
-            "I agree to the [Terms](https://breachflag.com/terms) and ask for Monitoring to start straight away. If I cancel within 14 days of first subscribing, I can ask for a full refund of that first payment.",
-        },
-      },
-      success_url: `${base}/dashboard/buy/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${base}/dashboard/buy?repo=${encodeURIComponent(repo)}&cancelled=1`,
-    });
-    url = session.url;
-  } catch {
-    url = null;
-  }
+  const url = await monitoringCheckoutUrl(admin, user, {
+    repo,
+    plan,
+    base,
+    country: (await headers()).get("x-vercel-ip-country"),
+    chosenCurrency: chosen,
+    test,
+  });
   redirect(url ?? `/dashboard/buy?repo=${encodeURIComponent(repo)}&error=checkout`);
 }
 

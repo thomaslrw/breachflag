@@ -115,3 +115,31 @@ export function sortFindings<T extends { checkId: string; severity: Severity }>(
 }
 
 export const expired = (createdAt: string, now = Date.now()) => now - new Date(createdAt).getTime() > KEEP_DAYS * 86_400_000;
+
+/** The demo results page (breachflag.com/r/demo), built from the sample report. */
+export const DEMO_ID = "demo";
+
+const ANALYTICS = /analytics|tag manager|hotjar|meta pixel|facebook|tiktok|mixpanel|posthog|segment|clarity|amplitude/i;
+
+/**
+ * What the free check couldn't see that matters most for this app, from what
+ * it found. Plain sentences, most important first, at most three.
+ */
+export function blindSpots(findings: { checkId: string }[], vendors: string[]): string[] {
+  const has = (prefix: string) => findings.some((f) => f.checkId.startsWith(prefix));
+  const uses = (re: RegExp) => vendors.some((v) => re.test(v));
+  const out: string[] = [];
+  if (has("KEY-"))
+    out.push("You had a secret key in your code. If it was ever pushed, it's still in your Git history even after you delete it. Only the full scan looks there.");
+  if (uses(/supabase/i))
+    out.push("Your live Supabase rules can be different from the files in your code. The free check can't see what's actually switched on.");
+  if (has("CKS-") || uses(ANALYTICS))
+    out.push("Your app loads trackers. Only a visit to your live site shows what really runs before someone clicks Accept.");
+  if (uses(/stripe|paddle|lemon/i) && out.length < 3)
+    out.push("You take payments. Your checkout, refund and cancellation pages are on the live site, which the free check can't open.");
+  if (out.length < 3)
+    out.push("Your privacy policy and terms were never read. The full scan has an AI review them against what your app really does.");
+  if (out.length < 3)
+    out.push("Your site's security headers, certificate and exposed files can only be checked from the outside, on the live site.");
+  return out.slice(0, 3);
+}

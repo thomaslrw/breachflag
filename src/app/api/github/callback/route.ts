@@ -8,7 +8,7 @@ import { inCustomerView } from "@/lib/customer-view";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { startWantedScan } from "@/lib/start-wanted";
-import { cleanRepo, WANTED_REPO_COOKIE } from "@/lib/wanted-repo";
+import { cleanPlan, cleanRepo, WANTED_PLAN_COOKIE, WANTED_REPO_COOKIE } from "@/lib/wanted-repo";
 
 // GitHub sends the user here after they install BreachFlag or change which
 // repositories it can see. We only save the connection after checking that
@@ -19,11 +19,14 @@ export async function GET(request: NextRequest) {
     const res = NextResponse.redirect(`${origin}${path}`);
     res.cookies.delete({ name: STATE_COOKIE, path: "/api/github" });
     if (wanted) res.cookies.delete({ name: WANTED_REPO_COOKIE, path: "/" });
+    if (plan) res.cookies.delete({ name: WANTED_PLAN_COOKIE, path: "/" });
     return res;
   };
   const done = (status: string) => go(`/dashboard?github=${status}`);
   // The repository they came to scan (from the free check's personal link), if any.
   const wanted = cleanRepo(request.cookies.get(WANTED_REPO_COOKIE)?.value);
+  // And whether they already chose Monitoring on the results page.
+  const plan = wanted ? cleanPlan(request.cookies.get(WANTED_PLAN_COOKIE)?.value) : null;
 
   const supabase = await createClient();
   const {
@@ -43,7 +46,7 @@ export async function GET(request: NextRequest) {
 
   // Repository list changed on an installation this user already owns.
   if (existing?.user_id === user.id) {
-    const next = wanted ? await startWantedScan(admin, user, wanted, [installationId]) : null;
+    const next = wanted ? await startWantedScan(admin, user, wanted, [installationId], plan) : null;
     return next ? go(next) : done("updated");
   }
   if (existing) return done("taken");
@@ -76,7 +79,7 @@ export async function GET(request: NextRequest) {
 
   // They came to scan a particular repository and shared it: start that one.
   if (wanted) {
-    const next = await startWantedScan(admin, user, wanted, [installation.id]);
+    const next = await startWantedScan(admin, user, wanted, [installation.id], plan);
     if (next) return go(next);
   }
 

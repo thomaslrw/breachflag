@@ -21,3 +21,12 @@ export const WANTED_REPO_COOKIE_OPTIONS = {
   path: "/",
   maxAge: 60 * 30,
 };
+
+// Remembers that they chose to start Monitoring on the free check's results
+// page, so after GitHub they go straight to payment instead of the plan page.
+export const WANTED_PLAN_COOKIE = "bf_plan";
+
+/** "monthly" or "yearly" if it's a plan, otherwise null. */
+export function cleanPlan(value: unknown): "monthly" | "yearly" | null {
+  return value === "monthly" || value === "yearly" ? value : null;
+}
