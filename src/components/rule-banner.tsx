@@ -24,6 +24,9 @@ export async function RuleBanner() {
     );
   }
   const { kind, item } = banner;
+  // Some titles already say when ("…start on 1 January 2027"): don't repeat it.
+  const when = kind === "upcoming" && item.effective_on ? `takes effect ${formatDay(item.effective_on)}` : formatDay(item.published_on);
+  const dated = kind === "upcoming" && item.effective_on ? item.title.includes(item.effective_on.slice(0, 4)) : false;
   return (
     <div className="border-b border-zinc-900 bg-zinc-950">
       <Link
@@ -33,10 +36,7 @@ export async function RuleBanner() {
         <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-red-600" />
         <span className="min-w-0 truncate">
           <span className="font-semibold text-white">{kind === "upcoming" ? "Coming up:" : "New rule change:"}</span> {item.title}
-          <span className="text-zinc-500">
-            {" "}
-            · {kind === "upcoming" && item.effective_on ? `takes effect ${formatDay(item.effective_on)}` : formatDay(item.published_on)}
-          </span>
+          {!dated && <span className="text-zinc-500"> · {when}</span>}
         </span>
         <span className="shrink-0 underline decoration-red-600 underline-offset-4">See what changed</span>
       </Link>

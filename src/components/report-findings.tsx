@@ -25,7 +25,36 @@ export const SEVERITY: Record<Severity, { label: string; className: string }> = 
 };
 const ORDER: Record<Severity, number> = { high: 0, med: 1, low: 2 };
 
-export function ReportFindings({ findings }: { findings: ReportFinding[] }) {
+/** The page anchor for a finding, so other parts of the page can link to it. */
+export const findingAnchor = (f: { checkId: string }) => `issue-${f.checkId}`;
+
+function Body({ f }: { f: ReportFinding }) {
+  return (
+    <>
+      {f.file && (
+        <p className="mt-1 break-all text-sm text-zinc-500">
+          {f.file}
+          {f.line ? `, line ${f.line}` : ""}
+        </p>
+      )}
+      {f.detail && <p className="mt-3">{f.detail}</p>}
+      {f.evidence && <p className="mt-3 overflow-x-auto rounded bg-zinc-900 px-3 py-2 font-mono text-sm text-zinc-300">{f.evidence}</p>}
+      {f.fix && (
+        <p className="mt-3">
+          <span className="font-semibold text-white">How to fix: </span>
+          {f.fix}
+        </p>
+      )}
+    </>
+  );
+}
+
+/**
+ * `collapse`: on phones, medium and low issues show only their title and
+ * open on tap, so the page isn't endless. Desktop always shows everything.
+ */
+export function ReportFindings({ findings, collapse = false }: { findings: ReportFinding[]; collapse?: boolean }) {
+  const linked = new Set<string>();
   const groups = new Map<string, ReportFinding[]>();
   for (const f of findings) groups.set(areaOf(f.checkId), [...(groups.get(areaOf(f.checkId)) ?? []), f]);
   const sorted = [...groups.entries()]
@@ -46,7 +75,11 @@ export function ReportFindings({ findings }: { findings: ReportFinding[] }) {
             </h3>
             <ol className="mt-3 grid gap-3 xl:grid-cols-2">
               {list.map((f, i) => (
-                <li key={`${f.checkId}-${i}`} className="min-w-0 rounded-xl border border-zinc-800 p-5 [overflow-wrap:anywhere]">
+                <li
+                  key={`${f.checkId}-${i}`}
+                  id={linked.has(f.checkId) ? undefined : (linked.add(f.checkId), findingAnchor(f))}
+                  className="min-w-0 scroll-mt-6 rounded-xl border border-zinc-800 p-5 [overflow-wrap:anywhere]"
+                >
                   <p className="text-sm">
                     <span className={`font-semibold ${SEVERITY[f.severity].className}`}>{SEVERITY[f.severity].label}</span>
                     <span className="px-2 text-zinc-600" aria-hidden="true">/</span>
@@ -54,22 +87,25 @@ export function ReportFindings({ findings }: { findings: ReportFinding[] }) {
                       {f.checkId}
                     </Link>
                   </p>
-                  <h4 className="mt-1 text-lg font-semibold text-zinc-100">{f.title}</h4>
-                  {f.file && (
-                    <p className="mt-1 break-all text-sm text-zinc-500">
-                      {f.file}
-                      {f.line ? `, line ${f.line}` : ""}
-                    </p>
-                  )}
-                  {f.detail && <p className="mt-3">{f.detail}</p>}
-                  {f.evidence && (
-                    <p className="mt-3 overflow-x-auto rounded bg-zinc-900 px-3 py-2 font-mono text-sm text-zinc-300">{f.evidence}</p>
-                  )}
-                  {f.fix && (
-                    <p className="mt-3">
-                      <span className="font-semibold text-white">How to fix: </span>
-                      {f.fix}
-                    </p>
+                  {collapse && f.severity !== "high" ? (
+                    <>
+                      <details className="group md:hidden">
+                        <summary className="mt-1 cursor-pointer list-none text-lg font-semibold text-zinc-100 [&::-webkit-details-marker]:hidden">
+                          {f.title}
+                          <span className="ml-2 text-sm font-normal text-zinc-500 group-open:hidden">Show</span>
+                        </summary>
+                        <Body f={f} />
+                      </details>
+                      <div className="hidden md:block">
+                        <h4 className="mt-1 text-lg font-semibold text-zinc-100">{f.title}</h4>
+                        <Body f={f} />
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <h4 className="mt-1 text-lg font-semibold text-zinc-100">{f.title}</h4>
+                      <Body f={f} />
+                    </>
                   )}
                 </li>
               ))}

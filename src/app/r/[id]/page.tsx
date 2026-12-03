@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { FixPanel } from "@/app/dashboard/scans/[id]/fix-panel";
 import { scanMyApp } from "@/app/login/actions";
 import { LegalPage } from "@/components/legal-page";
-import { ReportFindings, SEVERITY } from "@/components/report-findings";
+import { findingAnchor, ReportFindings, SEVERITY } from "@/components/report-findings";
 import { TermsNote } from "@/components/terms-note";
 import { CATALOG } from "@/lib/catalog";
 import { buildFixPrompt } from "@/lib/fix-prompt";
@@ -46,13 +46,10 @@ type Row = {
   findings: QuickFinding[];
 };
 
-const BUTTON =
-  "rounded-lg bg-white px-5 py-3 font-medium text-zinc-900 hover:bg-zinc-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 focus-visible:ring-offset-black";
-
 export default function QuickResultsPage({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <LegalPage title="Your quick check results" dated={false} wide>
-      <Suspense fallback={<p className="text-zinc-400">Loading your results…</p>}>
+    <LegalPage dated={false} wide minimalNav>
+      <Suspense fallback={<h1 className="text-3xl font-semibold tracking-tight">Loading your results…</h1>}>
         <Results params={params} />
       </Suspense>
     </LegalPage>
@@ -62,6 +59,7 @@ export default function QuickResultsPage({ params }: { params: Promise<{ id: str
 function Gone() {
   return (
     <div className="max-w-2xl">
+      <h1 className="mb-6 text-3xl font-semibold tracking-tight">Your quick check results</h1>
       <p>
         These results aren&apos;t here any more. Results pages are kept for {KEEP_DAYS} days, so run the check again
         to get a fresh link: ask Claude, Cursor or your AI assistant to <strong>run npx breachflag</strong>.
@@ -103,11 +101,11 @@ function Compare({ ran, total }: { ran: number; total: number }) {
     ["How often", "Once, when you remember to run it", "Every time your code changes, plus your live site every day"],
     ["New issues", "Found next time you run it, if you do", "An alert on your phone, Slack or Discord the same day"],
     ["New laws and app store rules", "Not covered", "Told when a change affects your app, and what to do"],
-    ["Your coding agent", "Sees this one report", "Sees every open issue through MCP and can fix them for you"],
+    ["Your coding agent", "Sees this one report", "Claude or Cursor can read every open issue and fix them for you"],
     ["Your results", `This page, deleted after ${KEEP_DAYS} days`, "Every scan kept, with what's new and what's fixed"],
   ];
   return (
-    <div className="mt-6 overflow-hidden rounded-xl border border-zinc-800">
+    <div className="mt-3 overflow-hidden rounded-xl border border-zinc-800">
       <div className="hidden grid-cols-[11rem_minmax(0,1fr)_minmax(0,1.3fr)] border-b border-zinc-800 bg-zinc-950 text-sm md:grid">
         <span className="p-4" />
         <span className="p-4 text-zinc-400">Free check (what you just ran)</span>
@@ -132,6 +130,28 @@ function Compare({ ran, total }: { ran: number; total: number }) {
   );
 }
 
+const RED_BUTTON =
+  "inline-block rounded-lg bg-red-600 px-5 py-3 font-medium text-white hover:bg-red-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black";
+
+/** The paid button. Every copy of it starts the same path: GitHub, then Stripe. */
+function MonitorButton({ repo, label }: { repo: string | null; label: string }) {
+  return (
+    <form action={scanMyApp}>
+      {repo && <input type="hidden" name="repo" value={repo} />}
+      <input type="hidden" name="plan" value="monthly" />
+      <button type="submit" className={RED_BUTTON}>
+        {label}
+      </button>
+    </form>
+  );
+}
+
+const Tick = () => (
+  <svg aria-hidden="true" viewBox="0 0 16 16" className="mt-1 size-4 shrink-0 text-red-500">
+    <path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
 async function Results({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const data = await load(id);
@@ -142,8 +162,11 @@ async function Results({ params }: { params: Promise<{ id: string }> }) {
   const top = findings[0];
   const repo = data.repo;
   const name = repo?.split("/")[1] ?? "your app";
+  const n = findings.length;
+  const issues = `${n} issue${n === 1 ? "" : "s"}`;
   const left = Math.max(0, data.checks_total - data.checks_run);
   const spots = blindSpots(findings, data.vendors);
+  const hadKey = findings.some((f) => f.checkId.startsWith("KEY-"));
   const currency = visitorCurrency((await headers()).get("x-vercel-ip-country"), (await cookies()).get(CURRENCY_COOKIE)?.value);
   const price = priceLabel("monthly", currency);
   const prompt = buildFixPrompt({
@@ -161,15 +184,17 @@ async function Results({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <>
+      {/* 1. What they came for: the results and the fix prompt */}
+      <h1 className="text-3xl font-semibold tracking-tight text-zinc-100">
+        {n ? <>We found {issues} in {name}. Here&apos;s how to fix them.</> : <>No issues in {name}&apos;s code. Here&apos;s what&apos;s left to check.</>}
+      </h1>
       <p className="max-w-3xl">
-        The free check of <strong>{name}</strong> read {data.files_scanned} files on your computer and ran{" "}
-        {data.checks_run} of {data.checks_total} checks.
+        The free check read {data.files_scanned} files on your computer and ran {data.checks_run} of {data.checks_total} checks.
         {data.vendors.length ? <> Services found: {data.vendors.join(", ")}.</> : null}
       </p>
 
-      {/* What it found, and what it couldn't see */}
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
-        <div className="rounded-xl p-5 glass">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+        <div className="flex flex-col rounded-xl p-5 glass">
           <dl className="grid grid-cols-3 gap-4">
             {(["high", "med", "low"] as const).map((s) => (
               <div key={s}>
@@ -179,106 +204,193 @@ async function Results({ params }: { params: Promise<{ id: string }> }) {
             ))}
           </dl>
           {top ? (
-            <p className="mt-5 border-t border-zinc-800 pt-4">
-              <span className="text-sm text-zinc-500">Fix first</span>
-              <span className="mt-1 block font-semibold text-zinc-100 [overflow-wrap:anywhere]">{top.title}</span>
-              {top.file && (
-                <span className="block break-all text-sm text-zinc-500">
-                  {top.file}
-                  {top.line ? `, line ${top.line}` : ""}
-                </span>
-              )}
-            </p>
+            <>
+              <p className="mt-5 border-t border-zinc-800 pt-4">
+                <span className="text-sm text-zinc-500">Fix first</span>
+                <a href={`#${findingAnchor(top)}`} className="mt-1 block font-semibold text-zinc-100 underline-offset-4 hover:underline [overflow-wrap:anywhere]">
+                  {top.title}
+                </a>
+                {top.file && (
+                  <span className="block break-all text-sm text-zinc-500">
+                    {top.file}
+                    {top.line ? `, line ${top.line}` : ""}
+                  </span>
+                )}
+              </p>
+              <p className="mt-4 text-sm text-zinc-400">
+                Your free fix prompt covers all {n}.{" "}
+                <a href="#fix" className="text-zinc-200 underline underline-offset-4 hover:text-white">
+                  Get the fix prompt
+                </a>
+              </p>
+            </>
           ) : (
-            <p className="mt-5 border-t border-zinc-800 pt-4 text-zinc-300">No issues in the quick checks of your code.</p>
+            <p className="mt-5 border-t border-zinc-800 pt-4 text-zinc-300">Nothing to fix in the code on your computer.</p>
           )}
         </div>
-        <div className="rounded-xl border border-red-600/40 bg-red-950/20 p-5">
-          <p className="text-sm font-medium text-red-400">What the free check couldn&apos;t see</p>
-          <p className="mt-1 text-zinc-300">
-            It only reads the code on your computer, so {left} checks didn&apos;t run. For {name}, that means:
-          </p>
-          <ul className="mt-3 space-y-2">
+
+        <div className="rounded-xl border-2 border-red-600/60 bg-red-950/25 p-5">
+          <h2 className="font-semibold text-red-400">
+            {left} checks couldn&apos;t run on {name}
+          </h2>
+          <ul className="mt-3 space-y-3">
             {spots.map((s) => (
-              <li key={s} className="flex gap-2 text-zinc-100">
+              <li key={s.lead} className="flex gap-2 text-zinc-200">
                 <span className="mt-2 size-1.5 shrink-0 rounded-full bg-red-500" aria-hidden="true" />
-                <span>{s}</span>
+                <span>
+                  <strong className="text-white">{s.lead}</strong> {s.text}
+                </span>
               </li>
             ))}
           </ul>
+          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <MonitorButton repo={repo} label={`Run the other ${left} checks`} />
+            <span className="text-sm text-zinc-500">{price} a month for this app. Next: sign in with GitHub.</span>
+          </div>
         </div>
       </div>
 
-      {/* Monitoring: what it is, what it costs, how to start */}
-      <section className="mt-10 border-t border-zinc-800 pt-8" aria-labelledby="monitoring">
-        <h2 id="monitoring" className="text-2xl font-semibold tracking-tight text-zinc-100">
-          The free check is a snapshot. Monitoring keeps watching.
+      {/* 2. The offer: the one panel on the page that looks like this */}
+      <section
+        id="monitoring"
+        aria-labelledby="monitoring-title"
+        className="mt-8 scroll-mt-6 rounded-2xl border-2 border-red-600/50 bg-gradient-to-b from-red-950/30 to-transparent p-6 sm:p-8"
+      >
+        <p className="text-sm font-medium text-red-400">BreachFlag Monitoring</p>
+        <h2 id="monitoring-title" className="mt-1 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+          Finish the check on {name}, then keep it checked
         </h2>
-        <p className="mt-2 max-w-3xl text-zinc-400">
-          Your AI changes your code every time you build, and every change can add a new issue. Monitoring checks
-          everything the free check can&apos;t, then keeps checking {name} for you, so you hear about a problem the day it
-          appears instead of when a user, a regulator or your bill finds it.
+        <p className="mt-2 max-w-3xl text-zinc-300">
+          Your AI changes your code every time you build, and any change can add a new issue. Monitoring runs the checks the free
+          check can&apos;t, then keeps watching, so you hear about a problem the day it appears.
         </p>
 
-        <Compare ran={data.checks_run} total={data.checks_total} />
-
-        <div className="mt-6 grid gap-6 rounded-xl p-5 glass lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+        <div className="mt-6 grid gap-6 md:grid-cols-2">
           <div>
-            <p className="font-medium text-zinc-100">Start Monitoring {repo ? <>for {repo}</> : null}</p>
-            <ol className="mt-3 grid gap-2 text-sm text-zinc-400 sm:grid-cols-3">
-              <li>
-                <span className="text-zinc-200">1. Connect GitHub.</span> Two quick GitHub screens: sign in, then pick
-                which repos BreachFlag can read. Read-only, so it can never change your code.
+            <h3 className="font-semibold text-zinc-100">Your first full scan (usually a few minutes)</h3>
+            <ul className="mt-3 space-y-2 text-zinc-300">
+              <li className="flex gap-2">
+                <Tick />
+                <span>Looks through your Git history for keys you deleted{hadKey ? ", including the one this check found" : ""}</span>
               </li>
-              <li>
-                <span className="text-zinc-200">2. Pay securely with Stripe.</span> Cancel any time from your dashboard.
+              <li className="flex gap-2">
+                <Tick />
+                <span>Visits your live site like a real visitor: trackers before consent, headers, certificate, exposed files</span>
               </li>
-              <li>
-                <span className="text-zinc-200">3. Your full scan starts.</span> All {data.checks_total} checks, usually done
-                in a few minutes. Then Monitoring takes over.
+              <li className="flex gap-2">
+                <Tick />
+                <span>An AI review of your privacy policy and terms against what {name} actually does</span>
               </li>
-            </ol>
+              <li className="flex gap-2">
+                <Tick />
+                <span>All {data.checks_total} checks, including public records and known-vulnerable packages</span>
+              </li>
+            </ul>
           </div>
-          <form action={scanMyApp} className="flex flex-col items-start gap-2 lg:items-end">
-            {repo && <input type="hidden" name="repo" value={repo} />}
-            <input type="hidden" name="plan" value="monthly" />
-            <button type="submit" className={BUTTON}>
-              Start Monitoring
-            </button>
-            <span className="text-sm text-zinc-500">
-              {price} a month for this app. Cancel any time.
-            </span>
-          </form>
+          <div>
+            <h3 className="font-semibold text-zinc-100">Then, every day</h3>
+            <ul className="mt-3 space-y-2 text-zinc-300">
+              <li className="flex gap-2">
+                <Tick />
+                <span>Re-scans every time you push, plus a daily check of your live site</span>
+              </li>
+              <li className="flex gap-2">
+                <Tick />
+                <span>An alert on your phone, Slack or Discord when something new appears</span>
+              </li>
+              <li className="flex gap-2">
+                <Tick />
+                <span>Tells you when a new law or app store rule affects your app</span>
+              </li>
+              <li className="flex gap-2">
+                <Tick />
+                <span>Claude or Cursor can read your open issues and fix them</span>
+              </li>
+            </ul>
+          </div>
         </div>
+
+        <details className="mt-6">
+          <summary className="cursor-pointer text-sm text-zinc-400 underline underline-offset-4 hover:text-white">
+            Compare the free check and Monitoring
+          </summary>
+          <Compare ran={data.checks_run} total={data.checks_total} />
+        </details>
+
+        <ol className="mt-6 grid gap-3 border-t border-red-900/50 pt-6 text-sm text-zinc-400 sm:grid-cols-3">
+          <li>
+            <span className="text-zinc-100">1. Sign in with GitHub</span> and pick the repos BreachFlag can read. Read-only, so it
+            can never change your code.
+          </li>
+          <li>
+            <span className="text-zinc-100">2. Pay with Stripe.</span> Cancel any time from your dashboard.
+          </li>
+          <li>
+            <span className="text-zinc-100">3. Your full scan starts</span> straight away, then Monitoring takes over.
+          </li>
+        </ol>
+
+        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <MonitorButton repo={repo} label={`Start Monitoring ${name}`} />
+          <span className="text-sm text-zinc-400">
+            {price} a month for this app. Cancel any time. Cancel within 14 days and we&apos;ll refund your first payment in full.
+          </span>
+        </div>
+        <p className="mt-4 max-w-3xl text-sm text-zinc-500">
+          Read-only access to the repos you choose. Each scan uses a temporary copy of your code that&apos;s deleted when it
+          finishes, and your code is never used to train AI. Remove access any time in GitHub.{" "}
+          <Link href="/privacy" className="underline underline-offset-4 hover:text-white">
+            How we handle your code
+          </Link>
+        </p>
         <TermsNote className="mt-3" />
       </section>
 
-      {/* Everything the free check found, free */}
-      <section className="mt-10 border-t border-zinc-800 pt-8" aria-labelledby="fix">
-        <h2 id="fix" className="text-2xl font-semibold tracking-tight text-zinc-100">
-          {findings.length ? "Fix what the free check found" : "What the free check found"}
+      {/* 3. Everything the free check found, free */}
+      <section id="fix" aria-labelledby="fix-title" className="mt-10 scroll-mt-6 border-t border-zinc-800 pt-8">
+        <h2 id="fix-title" className="text-2xl font-semibold tracking-tight text-zinc-100">
+          {n ? <>Fix the {issues} now, free</> : <>Nothing to fix in your code</>}
         </h2>
-        {findings.length ? (
+        {n ? (
           <>
             <p className="mt-2 max-w-3xl text-zinc-400">
-              Free, and yours to keep. This prompt fixes the {findings.length} issue{findings.length === 1 ? "" : "s"} in
-              your code. It can&apos;t cover your live site or Git history, because BreachFlag can only see those once
-              you connect GitHub.
+              Free, and yours to keep. This prompt gives your AI every issue, where it is and how to fix it. Some steps, like
+              revoking a leaked key, you do yourself.
             </p>
             <div className="max-w-4xl">
-              <FixPanel count={findings.length} prompt={prompt} />
+              <FixPanel
+                count={n}
+                prompt={prompt}
+                quiet
+                steps={
+                  <li>
+                    <span className="text-zinc-200">3.</span> Run npx breachflag again to see what&apos;s fixed.
+                  </li>
+                }
+              />
             </div>
-            <ReportFindings findings={findings} />
+            <ReportFindings findings={findings} collapse />
           </>
         ) : (
-          <p className="mt-2 max-w-3xl text-zinc-400">No issues in your code. The checks above still need Monitoring.</p>
+          <p className="mt-2 max-w-3xl text-zinc-400">The {left} checks above still need your live site and Git history.</p>
         )}
+      </section>
+
+      {/* 4. A second ask for people who read to the end */}
+      <section className="mt-10 rounded-xl border border-red-600/40 bg-red-950/20 p-6">
+        <p className="text-lg font-semibold text-zinc-100">
+          That&apos;s everything in your code. {left} checks on {name} still haven&apos;t run.
+        </p>
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <MonitorButton repo={repo} label={`Start Monitoring ${name}`} />
+          <span className="text-sm text-zinc-500">{price} a month for this app. Cancel any time.</span>
+        </div>
       </section>
 
       <p className="mt-6 max-w-3xl text-sm text-zinc-500">
         {id === DEMO_ID
           ? "This is a demo using a sample app with made-up keys. Your page looks the same, with your own results."
-          : `Only people with this link can see this page, and it's deleted after ${KEEP_DAYS} days.`}{" "}
+          : `Your code stayed on your computer. This page holds issue titles, file paths and short redacted snippets. Only people with this link can see it, and it's deleted after ${KEEP_DAYS} days.`}{" "}
         Automated checks, not legal advice.
       </p>
     </>
