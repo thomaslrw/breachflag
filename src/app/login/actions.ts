@@ -3,7 +3,7 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { cleanRepo, WANTED_REPO_COOKIE, WANTED_REPO_COOKIE_OPTIONS } from "@/lib/wanted-repo";
+import { cleanPlan, cleanRepo, WANTED_PLAN_COOKIE, WANTED_REPO_COOKIE, WANTED_REPO_COOKIE_OPTIONS } from "@/lib/wanted-repo";
 
 async function siteOrigin(): Promise<string> {
   const h = await headers();
@@ -36,6 +36,8 @@ export async function signInWithGitHub() {
 export async function scanMyApp(formData?: FormData) {
   const repo = cleanRepo(formData?.get("repo"));
   if (repo) (await cookies()).set(WANTED_REPO_COOKIE, repo, WANTED_REPO_COOKIE_OPTIONS);
+  const plan = cleanPlan(formData?.get("plan"));
+  if (repo && plan) (await cookies()).set(WANTED_PLAN_COOKIE, plan, WANTED_REPO_COOKIE_OPTIONS);
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   if (data?.claims) redirect("/dashboard/start");

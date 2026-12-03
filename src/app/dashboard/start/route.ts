@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { startWantedScan } from "@/lib/start-wanted";
-import { cleanRepo, WANTED_REPO_COOKIE } from "@/lib/wanted-repo";
+import { cleanPlan, cleanRepo, WANTED_PLAN_COOKIE, WANTED_REPO_COOKIE } from "@/lib/wanted-repo";
 
 // Where sign-in lands. People who haven't connected GitHub yet go straight to
 // the repository picker, so they never stop on an empty dashboard. Anyone who
@@ -20,10 +20,12 @@ export async function GET(request: NextRequest) {
 
   const wanted = cleanRepo(request.cookies.get(WANTED_REPO_COOKIE)?.value);
   if (wanted && installationIds.length) {
-    const next = await startWantedScan(createAdminClient(), user, wanted, installationIds);
+    const plan = cleanPlan(request.cookies.get(WANTED_PLAN_COOKIE)?.value);
+    const next = await startWantedScan(createAdminClient(), user, wanted, installationIds, plan);
     if (next) {
       const res = NextResponse.redirect(new URL(next, request.url));
       res.cookies.delete({ name: WANTED_REPO_COOKIE, path: "/" });
+      res.cookies.delete({ name: WANTED_PLAN_COOKIE, path: "/" });
       return res;
     }
     // Not shared yet: GitHub's install page lets them add it to BreachFlag.

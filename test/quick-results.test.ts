@@ -44,3 +44,14 @@ test("quick results: most serious first, and pages expire", () => {
   assert.equal(expired(new Date().toISOString()), false);
   assert.equal(expired(new Date(Date.now() - 31 * 86_400_000).toISOString()), true);
 });
+
+test("quick results: what the free check couldn't see follows what it found", async () => {
+  const { blindSpots } = await import("../src/lib/quick-results");
+  const a = blindSpots([{ checkId: "KEY-01" }], ["Supabase", "Hotjar"]);
+  assert.equal(a.length, 3);
+  assert.match(a[0], /Git history/);
+  assert.match(a[1], /Supabase/);
+  assert.match(a[2], /Accept/);
+  const b = blindSpots([], []);
+  assert.equal(b.length, 2, "always something to say");
+});
