@@ -231,6 +231,9 @@ export default function PrivacyPage() {
         We only set cookies that are strictly necessary. If you sign in, our
         sign-in provider sets cookies that keep you signed in, and we set a
         short-lived cookie while you connect GitHub to keep that step secure.
+        If you choose to start Monitoring from a free check&apos;s results page, two
+        cookies remember which app and plan you chose while you sign in with
+        GitHub, and are deleted after 30 minutes.
         If you choose a currency on our prices, we remember that choice in a
         cookie for a year. None are used for tracking. Stripe&apos;s payment pages, which are on
         Stripe&apos;s own website, set their own cookies to prevent fraud. Our

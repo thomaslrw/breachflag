@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { H2, LegalPage, List } from "@/components/legal-page";
 import { BUSINESS, contactRoute } from "@/lib/business";
 
@@ -27,6 +28,12 @@ export default function TermsPage() {
         only reads your code and never changes it. Its reports are information to help you, not legal
         advice, and using BreachFlag does not create a lawyer and client
         relationship.
+      </p>
+
+      <H2>Using BreachFlag for a business</H2>
+      <p>
+        If you use BreachFlag for a business and what you share with us contains personal data, our{" "}
+        <Link href="/data-processing">data processing agreement</Link> also applies and form part of these terms.
       </p>
 
       <H2>What a report can and cannot tell you</H2>
