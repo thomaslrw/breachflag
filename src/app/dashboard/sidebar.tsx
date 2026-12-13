@@ -113,20 +113,12 @@ function Nav({ apps, login, signOut, monitoring, onNavigate }: Props & { onNavig
             );
           })}
           <Link
-            href={`/dashboard/site?repo=${encodeURIComponent(current)}`}
+            href={`${base}/extra`}
             onClick={onNavigate}
-            aria-current={path === "/dashboard/site" ? "page" : undefined}
-            className={item(path === "/dashboard/site")}
+            aria-current={path.startsWith(`${base}/extra`) || path === "/dashboard/site" || path === "/dashboard/connections" ? "page" : undefined}
+            className={item(path.startsWith(`${base}/extra`) || path === "/dashboard/site" || path === "/dashboard/connections")}
           >
-            Live site
-          </Link>
-          <Link
-            href={`/dashboard/connections?repo=${encodeURIComponent(current)}`}
-            onClick={onNavigate}
-            aria-current={path === "/dashboard/connections" ? "page" : undefined}
-            className={item(path === "/dashboard/connections")}
-          >
-            Connections
+            Extra checks
           </Link>
         </nav>
       )}

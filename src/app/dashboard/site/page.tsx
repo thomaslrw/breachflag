@@ -28,12 +28,21 @@ const STATUS: ToastMessages = {
 const BUTTON =
   "rounded-lg px-3 py-1.5 text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 focus-visible:ring-offset-black";
 
+async function BackLink({ searchParams }: { searchParams: SiteSearchParams }) {
+  const { repo } = (await searchParams) as { repo?: string };
+  return (
+    <Link href={repo ? `/dashboard/app/${repo}/extra` : "/dashboard"} className="text-sm text-zinc-400 hover:text-white">
+      {repo ? "Back to Extra checks" : "Back to your apps"}
+    </Link>
+  );
+}
+
 export default function SitePage({ searchParams }: { searchParams: SiteSearchParams }) {
   return (
     <div className="max-w-3xl">
-      <Link href="/dashboard" className="text-sm text-zinc-400 hover:text-white">
-        Back to your apps
-      </Link>
+      <Suspense fallback={null}>
+        <BackLink searchParams={searchParams} />
+      </Suspense>
       <Suspense fallback={<p className="mt-8 text-sm text-zinc-500">Loading…</p>}>
         <SiteSettings searchParams={searchParams} />
       </Suspense>

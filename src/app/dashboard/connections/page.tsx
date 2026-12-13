@@ -53,8 +53,8 @@ async function Connections({ searchParams }: { searchParams: Params }) {
 
   return (
     <div>
-      <Link href="/dashboard" className="text-sm text-zinc-400 hover:text-white">
-        Back to your apps
+      <Link href={`/dashboard/app/${repo}/extra`} className="text-sm text-zinc-400 hover:text-white">
+        Back to Extra checks
       </Link>
       <h1 className="mt-6 text-2xl font-semibold tracking-tight">Read-only connections for {name}</h1>
       <p className="mt-2 max-w-3xl text-zinc-400">
