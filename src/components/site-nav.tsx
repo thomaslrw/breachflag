@@ -10,6 +10,7 @@ import { RuleBanner } from "@/components/rule-banner";
 // in a Menu dropdown (no JavaScript needed). `minimal` keeps only the logo
 // and the GitHub star, for pages with one job (the free check's results).
 export const NAV_LINKS = [
+  { href: "/how-it-works", label: "How it works" },
   { href: "/checks", label: "Checks" },
   { href: "/rule-changes", label: "Rule changes" },
   { href: "/guides", label: "Guides" },

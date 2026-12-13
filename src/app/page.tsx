@@ -7,10 +7,8 @@ import { CliWelcome } from "@/components/cli-welcome";
 import { QuickCheck } from "@/components/landing/quick-check";
 import { CATALOG, PILLARS } from "@/lib/catalog";
 import { HeroScan } from "@/components/landing/hero-scan";
-import { AgentChat } from "@/components/landing/agent-chat";
 import { FromPrice, Pricing, PricingCards } from "@/components/landing/pricing";
 import { SiteNav } from "@/components/site-nav";
-import { McpSetup } from "@/components/landing/mcp-setup";
 
 // Black, white and greys, with red kept for high-severity issues and small accents.
 
@@ -44,12 +42,6 @@ function GitHubButton({ full = false, label = "Connect my GitHub" }: { full?: bo
     </form>
   );
 }
-
-const MCP_STEPS = [
-  { title: "Add the BreachFlag MCP", text: "Paste the setup below into Claude Code, Cursor or any agent that supports MCP. No key needed." },
-  { title: "Ask for a free quick check", text: "Ask your agent to check your project. It runs the free quick check on the code on your computer." },
-  { title: "Add your key for full results", text: "With Monitoring, your agent can read your full Monitoring results, get fix prompts and check code before you merge. It only changes code when you ask." },
-];
 
 const H2 = "text-3xl leading-tight font-semibold tracking-tight sm:text-4xl";
 const OPTION_LABEL = "text-base font-semibold text-zinc-900 dark:text-zinc-100";
@@ -301,51 +293,20 @@ export default function Home() {
               </li>
             ))}
           </ol>
+          <p className="mt-8 sm:mt-10">
+            <Link
+              href="/how-it-works"
+              className="text-base font-medium underline decoration-red-600 decoration-2 underline-offset-[6px] hover:decoration-white focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
+            >
+              See how it works in detail &rarr;
+            </Link>
+          </p>
           <p className="mt-6 max-w-2xl text-sm text-zinc-500 sm:mt-10 sm:text-base">
             Built in Lovable or Base44?{" "}
             <Link href="/login?guide=open" className="underline underline-offset-4 hover:text-zinc-300">
               Link it to GitHub in 3 steps
             </Link>
           </p>
-        </div>
-      </section>
-
-      <section>
-        <div className={`${CONTAINER} py-12 sm:py-24`}>
-        {/* The chat runs from the top of the heading to the end of step 3. */}
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-stretch lg:gap-16">
-          <div className="min-w-0">
-            <h2 className={`${H2} [text-box:trim-start_cap_alphabetic]`}>Use BreachFlag inside your coding agent</h2>
-            <p className="mt-3 max-w-xl text-base leading-relaxed text-zinc-600 sm:mt-5 sm:text-lg dark:text-zinc-400">
-              BreachFlag has an MCP server. MCP is the standard way coding agents like Claude Code
-              and Cursor plug into other tools. Add it once, and you can ask your agent about your
-              BreachFlag results and have it fix issues, without leaving your editor.
-            </p>
-            <ol className="mt-6 space-y-4 sm:mt-9 sm:space-y-6">
-              {MCP_STEPS.map((step, i) => (
-                <li key={step.title} className="flex gap-4">
-                  <span
-                    aria-hidden="true"
-                    className="step-glow flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-red-600/70 text-sm font-semibold text-red-500"
-                  >
-                    {i + 1}
-                  </span>
-                  <div>
-                    <h3 className="font-semibold">{step.title}</h3>
-                    <p className="mt-1 text-sm leading-relaxed text-zinc-400 sm:text-base">{step.text}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-          {/* On wide screens the chat fills the height of the text beside it, never more. */}
-          <div className="relative hidden min-w-0 sm:block lg:min-h-0">
-            <div className="h-full lg:absolute lg:inset-0">
-              <AgentChat />
-            </div>
-          </div>
-        </div>
-        <McpSetup />
         </div>
       </section>
 
