@@ -8,7 +8,6 @@ import { QuickCheck } from "@/components/landing/quick-check";
 import { AREAS } from "@/lib/areas";
 import { CATALOG, PILLARS } from "@/lib/catalog";
 import { HeroScan } from "@/components/landing/hero-scan";
-import { SlotText } from "@/components/landing/slot-text";
 import { AgentChat } from "@/components/landing/agent-chat";
 import { FromPrice, Pricing, PricingCards } from "@/components/landing/pricing";
 import { SiteNav } from "@/components/site-nav";
@@ -16,13 +15,6 @@ import { RecentRuleChanges } from "@/components/landing/rule-changes";
 import { McpSetup } from "@/components/landing/mcp-setup";
 
 // Black, white and greys, with red kept for high-severity issues and small accents.
-
-const RISKS = [
-  { stat: "\u00a317.5m", name: "Fines", text: "UK privacy fines now reach \u00a317.5m or 4% of turnover, from your first user." },
-  { stat: "Same day", name: "App store removal", text: "Apple and Google pull apps with no privacy policy or account deletion." },
-  { stat: "No cap", name: "Surprise bills", text: "An unlimited AI endpoint lets strangers spend your OpenAI credit." },
-  { stat: "72 hrs", name: "Breach reporting", text: "Leak user data and you may have to report it to the ICO within 72 hours." },
-];
 
 const EXAMPLES: Record<string, string[]> = {
   compliance: [
@@ -200,29 +192,6 @@ export default function Home() {
               <HeroScan />
             </div>
           </div>
-        </div>
-      </section>
-
-      <section>
-        <div className={`${CONTAINER} py-12 sm:py-24`}>
-          <div className="grid gap-3 lg:grid-cols-[1fr_1.2fr] lg:items-baseline lg:gap-20">
-            <h2 className={H2}>Why this matters</h2>
-            <p className="max-w-2xl text-base leading-relaxed text-zinc-600 sm:text-lg dark:text-zinc-400">
-              AI builders add sign-ups and payments in seconds, but not the privacy
-              policy or database rules they need. Most fixes take minutes.
-            </p>
-          </div>
-          <dl className="mt-8 grid grid-cols-2 gap-3 sm:mt-12 sm:gap-4 lg:grid-cols-4">
-            {RISKS.map((risk) => (
-              <div key={risk.name} className="glass flex flex-col rounded-2xl p-4 sm:p-6">
-                <dt className="mt-2 text-sm font-semibold sm:mt-3 sm:text-base">{risk.name}</dt>
-                <dd className="order-first text-2xl font-semibold tracking-tight text-red-500 tabular-nums sm:text-4xl">
-                  <SlotText text={risk.stat} />
-                </dd>
-                <dd className="mt-1 text-xs leading-relaxed text-zinc-400 sm:text-sm">{risk.text}</dd>
-              </div>
-            ))}
-          </dl>
         </div>
       </section>
 
