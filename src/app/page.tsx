@@ -91,9 +91,9 @@ function GitHubButton() {
 }
 
 const MCP_STEPS = [
-  { title: "Add BreachFlag to your agent", text: "Paste one line into Claude Code, Cursor or any coding agent that supports MCP. No key needed to try it." },
-  { title: "Try the free quick check", text: "Ask your agent to check your project. Without Monitoring you get a quick check of your code, so you can see what BreachFlag finds." },
-  { title: "Unlock everything with Monitoring", text: "Add your key from Settings for full scans, fix prompts and a check before every merge. Your agent fixes an issue only when you tell it to." },
+  { title: "Add the BreachFlag MCP", text: "Paste the setup below into Claude Code, Cursor or any agent that supports MCP. No key needed." },
+  { title: "Ask for a free quick check", text: "Ask your agent to check your project. It runs the free quick check on the code on your computer." },
+  { title: "Add your key for full results", text: "With Monitoring, your agent can read your full scan results from your GitHub-connected scans, get fix prompts and check code before you merge. It only changes code when you ask." },
 ];
 
 const H2 = "text-3xl leading-tight font-semibold tracking-tight sm:text-4xl";
@@ -316,10 +316,11 @@ export default function Home() {
         {/* The chat runs from the top of the heading to the end of step 3. */}
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-stretch lg:gap-16">
           <div className="min-w-0">
-            <h2 className={`${H2} [text-box:trim-start_cap_alphabetic]`}>Your coding agent sees what we found</h2>
+            <h2 className={`${H2} [text-box:trim-start_cap_alphabetic]`}>Use BreachFlag inside your coding agent</h2>
             <p className="mt-3 max-w-xl text-base leading-relaxed text-zinc-600 sm:mt-5 sm:text-lg dark:text-zinc-400">
-              Connect BreachFlag to Claude, Cursor or any coding agent that supports MCP. Your
-              agent can read your results, explain each issue and fix it where you already work.
+              BreachFlag has an MCP server. MCP is the standard way coding agents like Claude Code
+              and Cursor plug into other tools. Add it once, and you can ask your agent about your
+              BreachFlag results and have it fix issues, without leaving your editor.
             </p>
             <ol className="mt-6 space-y-4 sm:mt-9 sm:space-y-6">
               {MCP_STEPS.map((step, i) => (
