@@ -5,7 +5,6 @@ import { TermsNote } from "@/components/terms-note";
 import { Suspense } from "react";
 import { CliWelcome } from "@/components/cli-welcome";
 import { QuickCheck } from "@/components/landing/quick-check";
-import { AREAS } from "@/lib/areas";
 import { CATALOG, PILLARS } from "@/lib/catalog";
 import { HeroScan } from "@/components/landing/hero-scan";
 import { AgentChat } from "@/components/landing/agent-chat";
@@ -15,25 +14,6 @@ import { RecentRuleChanges } from "@/components/landing/rule-changes";
 import { McpSetup } from "@/components/landing/mcp-setup";
 
 // Black, white and greys, with red kept for high-severity issues and small accents.
-
-const EXAMPLES: Record<string, string[]> = {
-  compliance: [
-    "A privacy policy that matches what your app really collects",
-    "Trackers that run before anyone clicks Accept",
-    "A way for users to delete their account and data",
-    "Subscription, renewal and refund wording",
-    "Telling users when they\u2019re talking to AI",
-    "Screen reader and keyboard access",
-  ],
-  security: [
-    "Database tables anyone can read with your public key",
-    "API and payment keys in your code or Git history",
-    "AI endpoints strangers can use to run up your bill",
-    "Other users\u2019 data reachable by changing an ID",
-    "Paid features unlocked in the browser",
-    "Packages with known flaws, or that don\u2019t exist",
-  ],
-};
 
 const STEPS = [
   {
@@ -236,27 +216,6 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="everything">
-        <div className={`${CONTAINER} py-12 sm:py-24`}>
-          <h2 className={H2}>Everything BreachFlag does</h2>
-          <div className="mt-6 grid gap-x-8 gap-y-7 sm:mt-10 sm:grid-cols-2 sm:gap-y-8 lg:grid-cols-4">
-            {CAPABILITIES.map((g) => (
-              <div key={g.group}>
-                <h3 className="border-b border-red-600/60 pb-2 text-sm font-semibold uppercase tracking-wide text-zinc-300">{g.group}</h3>
-                <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-1">
-                  {g.items.map((c) => (
-                    <li key={c.title}>
-                      <p className="text-sm font-semibold sm:text-base">{c.title}</p>
-                      <p className="mt-0.5 text-xs leading-relaxed text-zinc-400 sm:text-sm">{c.text}</p>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       <section id="live-test">
         <div className={`${CONTAINER} py-12 sm:py-24`}>
           <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-16">
@@ -311,58 +270,30 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="what-we-check">
+      <section id="everything">
         <div className={`${CONTAINER} py-12 sm:py-24`}>
-          <h2 className={`max-w-2xl ${H2}`}>{CATALOG.length}-point checks</h2>
-          <p className="mt-3 max-w-2xl text-base leading-relaxed text-zinc-600 sm:mt-4 sm:text-lg dark:text-zinc-400">
-            Monitoring runs every check that applies to your app, and each one
-            ends with a clear result and the reason.
-          </p>
-          <div className="mt-8 grid gap-4 sm:mt-12 sm:gap-6 lg:grid-cols-2">
-            {PILLARS.map((pillar) => (
-              <div key={pillar.id} className="glass rounded-2xl p-5 sm:p-8">
-                <h3 className="flex items-baseline justify-between gap-4">
-                  <span className="text-xl font-semibold sm:text-2xl">{pillar.name}</span>
-                  <span className="text-zinc-500">{pillar.count} checks</span>
-                </h3>
-                <p className="mt-2 text-zinc-600 dark:text-zinc-400">{pillar.blurb}</p>
-                <ul className="mt-4 space-y-1.5 text-sm sm:mt-5 sm:space-y-2 sm:text-base">
-                  {EXAMPLES[pillar.id].map((item, i) => (
-                    <li key={item} className={`flex gap-2.5 leading-snug ${i > 3 ? "max-sm:hidden" : ""}`}>
-                      <span aria-hidden="true" className="beacon mt-[0.5rem] h-1.5 w-1.5 shrink-0 rounded-full bg-red-600" />
-                      {item}
+          <h2 className={H2}>Everything BreachFlag does</h2>
+          <div className="mt-6 grid gap-x-8 gap-y-7 sm:mt-10 sm:grid-cols-2 sm:gap-y-8 lg:grid-cols-4">
+            {CAPABILITIES.map((g) => (
+              <div key={g.group}>
+                <h3 className="border-b border-red-600/60 pb-2 text-sm font-semibold uppercase tracking-wide text-zinc-300">{g.group}</h3>
+                <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-1">
+                  {g.items.map((c) => (
+                    <li key={c.title}>
+                      <p className="text-sm font-semibold sm:text-base">{c.title}</p>
+                      <p className="mt-0.5 text-xs leading-relaxed text-zinc-400 sm:text-sm">{c.text}</p>
                     </li>
                   ))}
                 </ul>
-                <dl className="mt-6 hidden grid-cols-2 gap-x-6 gap-y-1.5 text-sm sm:grid">
-                  {AREAS.filter((a) => a.pillar === pillar.id).map((area) => {
-                    const n = CATALOG.filter((c) => c.id.startsWith(`${area.prefix}-`)).length;
-                    return n ? (
-                      <div key={area.prefix} className="flex justify-between gap-3 border-b border-zinc-200 py-1 dark:border-zinc-800">
-                        <dt className="text-zinc-600 dark:text-zinc-400">{area.name}</dt>
-                        <dd className="tabular-nums text-zinc-500">{n}</dd>
-                      </div>
-                    ) : null;
-                  })}
-                </dl>
               </div>
             ))}
           </div>
-          <p className="mt-6 sm:mt-10">
+          <p className="mt-8 sm:mt-10">
             <Link
               href="/checks"
-              className="text-base font-medium underline decoration-red-600 decoration-2 underline-offset-[6px] hover:decoration-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 dark:hover:decoration-white"
+              className="text-base font-medium underline decoration-red-600 decoration-2 underline-offset-[6px] hover:decoration-white focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
             >
-              See all {CATALOG.length} checks
-            </Link>
-            <span className="px-3 text-zinc-600" aria-hidden="true">
-              ·
-            </span>
-            <Link
-              href="/sample-report"
-              className="text-base font-medium underline decoration-red-600 decoration-2 underline-offset-[6px] hover:decoration-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 dark:hover:decoration-white"
-            >
-              See a sample report
+              See all {CATALOG.length} checks &rarr;
             </Link>
           </p>
         </div>
