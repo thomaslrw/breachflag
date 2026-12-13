@@ -4,6 +4,7 @@ import { LogoMark } from "@/components/logo";
 import { TermsNote } from "@/components/terms-note";
 import { Suspense } from "react";
 import { signInWithGitHub } from "./actions";
+import { SetupGuide } from "./setup-guide";
 
 export const metadata: Metadata = { title: "Sign in | BreachFlag" };
 
@@ -30,26 +31,31 @@ export default function LoginPage({ searchParams }: { searchParams: LoginSearchP
         <Suspense fallback={null}>
           <LoginError searchParams={searchParams} />
         </Suspense>
-        <form action={signInWithGitHub} className="mt-6">
-          <button
-            type="submit"
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-zinc-900 px-4 py-2.5 font-medium text-white hover:bg-zinc-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
-          >
-            <GitHubMark />
-            Continue with GitHub
-          </button>
-        </form>
+        <GitHubSignIn className="mt-6" />
+        <SetupGuide>
+          <GitHubSignIn />
+        </SetupGuide>
         <TermsNote className="mt-4" />
         <p className="mt-4 text-xs text-zinc-500">
           Signing in shares your GitHub username and email with us. We only see
           your code after you choose which repositories to connect.
         </p>
-        <p className="mt-4 text-xs text-zinc-500">
-          Built your app in Lovable or Base44? You can link it to GitHub in a
-          couple of minutes. We&apos;ll show you how after you sign in.
-        </p>
       </div>
     </main>
+  );
+}
+
+function GitHubSignIn({ className }: { className?: string }) {
+  return (
+    <form action={signInWithGitHub} className={className}>
+      <button
+        type="submit"
+        className="flex w-full items-center justify-center gap-2 rounded-lg bg-zinc-900 px-4 py-2.5 font-medium text-white hover:bg-zinc-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
+      >
+        <GitHubMark />
+        Continue with GitHub
+      </button>
+    </form>
   );
 }
 
