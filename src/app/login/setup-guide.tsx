@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type Builder = "lovable" | "base44";
 
@@ -16,13 +16,25 @@ const STEP_TWO: Record<Builder, { body: string; note?: string; docs: string }> =
   },
 };
 
-export function SetupGuide({ children }: { children: React.ReactNode }) {
-  const [open, setOpen] = useState(false);
+export function SetupGuide({
+  children,
+  defaultOpen = false,
+}: {
+  children: React.ReactNode;
+  defaultOpen?: boolean;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
   const [builder, setBuilder] = useState<Builder>("lovable");
   const step = STEP_TWO[builder];
+  const ref = useRef<HTMLDivElement>(null);
+
+  // The landing page links here with ?guide=open, so bring the open guide into view.
+  useEffect(() => {
+    if (defaultOpen) ref.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }, [defaultOpen]);
 
   return (
-    <div className="mt-3">
+    <div ref={ref} className="mt-3">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}

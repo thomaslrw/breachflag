@@ -54,13 +54,6 @@ const EXAMPLES: Record<string, string[]> = {
   ],
 };
 
-const READ_ONLY = [
-  "GitHub access is read-only, and you choose which repositories we see",
-  "We visit your live site like a normal visitor, and never send attack traffic",
-  "Fixes come as a prompt you give your own AI builder, so every change is yours",
-  "Optional connections to Supabase or Stripe only accept read-only keys",
-];
-
 const STEPS = [
   {
     title: "Connect GitHub",
@@ -115,6 +108,31 @@ const MCP_STEPS = [
 ];
 
 const H2 = "text-3xl leading-tight font-semibold tracking-tight sm:text-4xl";
+const OPTION_LABEL = "text-base font-semibold text-zinc-900 dark:text-zinc-100";
+
+// Questions that stop people signing up, answered before pricing.
+const FAQ = [
+  {
+    q: "Why not just ask Claude or Cursor to check my code?",
+    a: "You can, and it's a good habit. But an AI assistant checks what you think to ask about, once. BreachFlag runs every one of its checks on every scan, visits your live site like a normal visitor, keeps up with rule changes, and checks again each time your code changes.",
+  },
+  {
+    q: "Do you change my code?",
+    a: "Never. GitHub access is read-only and you choose which repositories we see. We visit your live site like a normal visitor and never send attack traffic, and optional Supabase or Stripe connections only accept read-only keys. Fixes come as a prompt you give your own AI builder, so every change is yours.",
+  },
+  {
+    q: "Is this a legal guarantee?",
+    a: "No. BreachFlag flags issues it finds and explains why they matter, but it isn't legal advice. If you need full assurance, talk to a lawyer.",
+  },
+  {
+    q: "I built my app in Lovable or Base44. Can I use it?",
+    a: "Yes. Both can link your app to GitHub in a couple of minutes, then BreachFlag scans it like any other repository. We walk you through it when you sign in.",
+  },
+  {
+    q: "Can I cancel any time?",
+    a: "Yes. Monitoring is a monthly or yearly subscription you can cancel from Settings.",
+  },
+];
 
 export default function Home() {
   return (
@@ -149,36 +167,90 @@ export default function Home() {
                 Cursor or Claude Code. It flags what could get you fined, hacked or hit with a
                 surprise bill, then gives you one prompt to fix it.
               </p>
-              <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4">
-                <GitHubButton />
-                <Link
-                  href="/sample-report"
-                  className="text-base font-medium underline decoration-red-600 decoration-2 underline-offset-[6px] hover:decoration-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 dark:hover:decoration-white"
-                >
-                  See a sample report
-                </Link>
-              </div>
-              <p className="mt-6 flex items-center gap-2 text-sm text-zinc-400">
-                <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.6">
-                  <rect x="3" y="7" width="10" height="7" rx="1.5" />
-                  <path d="M5.5 7V5a2.5 2.5 0 015 0v2" />
-                </svg>
-                Read-only. BreachFlag never changes your code or settings.
-              </p>
-              <p className="mt-2 text-sm text-zinc-400">
-                Full scans and Monitoring from{" "}
-                <Suspense fallback="£4.99">
-                  <FromPrice />
-                </Suspense>{" "}
-                a month. <a href="#pricing" className="underline underline-offset-4 hover:text-white">See pricing</a>
-              </p>
-              <TermsNote className="mt-2" />
-              <QuickCheck />
+              <ol className="mt-9 max-w-[34rem] space-y-7">
+                <li>
+                  <h2 className={OPTION_LABEL}>
+                    Using Cursor, Claude Code or another coding agent?
+                  </h2>
+                  <p className="mt-1 text-sm text-zinc-500">Free quick check. No sign-up.</p>
+                  <div className="mt-3">
+                    <QuickCheck />
+                  </div>
+                </li>
+                <li>
+                  <h2 className={OPTION_LABEL}>Code on GitHub?</h2>
+                  <p className="mt-1 text-sm text-zinc-500">
+                    Full scan and ongoing Monitoring, from{" "}
+                    <Suspense fallback="£4.99">
+                      <FromPrice />
+                    </Suspense>{" "}
+                    a month.{" "}
+                    <a href="#pricing" className="underline underline-offset-4 hover:text-white">
+                      See pricing
+                    </a>
+                  </p>
+                  <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-3">
+                    <GitHubButton />
+                    <Link
+                      href="/sample-report"
+                      className="text-base font-medium underline decoration-red-600 decoration-2 underline-offset-[6px] hover:decoration-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 dark:hover:decoration-white"
+                    >
+                      See a sample report
+                    </Link>
+                  </div>
+                  <p className="mt-3 flex items-center gap-2 text-sm text-zinc-400">
+                    <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.6">
+                      <rect x="3" y="7" width="10" height="7" rx="1.5" />
+                      <path d="M5.5 7V5a2.5 2.5 0 015 0v2" />
+                    </svg>
+                    Read-only. You choose which repos. We never change your code.
+                  </p>
+                  <TermsNote className="mt-2" />
+                </li>
+                <li>
+                  <h2 className={OPTION_LABEL}>Built in Lovable or Base44?</h2>
+                  <p className="mt-1 text-sm text-zinc-500">
+                    Link your app to GitHub in a couple of minutes, then run the full scan.
+                  </p>
+                  <Link
+                    href="/login?guide=open"
+                    className="mt-3 inline-flex items-center gap-1.5 text-base font-medium underline decoration-red-600 decoration-2 underline-offset-[6px] hover:decoration-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 dark:hover:decoration-white"
+                  >
+                    Set up in 3 steps
+                    <span aria-hidden="true">&rarr;</span>
+                  </Link>
+                </li>
+              </ol>
             </div>
             <div className="min-w-0">
               <HeroScan />
             </div>
           </div>
+        </div>
+      </section>
+
+      <section>
+        <div className={`${CONTAINER} py-20 sm:py-28`}>
+          <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr] lg:items-baseline lg:gap-20">
+            <h2 className={H2}>Why this matters</h2>
+            <p className="max-w-2xl text-lg leading-relaxed text-zinc-600 dark:text-zinc-400">
+              AI builders add sign-ups, analytics and payments in seconds, but
+              not the privacy policy, cookie consent or database rules those
+              features need. The good news: most of what we find takes minutes
+              to fix once you know it&rsquo;s there.
+            </p>
+          </div>
+          <dl className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {RISKS.map((risk) => (
+              <div key={risk.name} className="glass flex flex-col rounded-2xl p-6 sm:p-7">
+                <dt className="mt-4 text-lg font-semibold">{risk.name}</dt>
+                <dd className="order-first text-4xl font-semibold tracking-tight text-red-500 tabular-nums">
+                  <SlotText text={risk.stat} />
+                </dd>
+                <dd className="mt-2 leading-relaxed text-zinc-400">{risk.text}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
@@ -306,54 +378,6 @@ export default function Home() {
 
       <section>
         <div className={`${CONTAINER} py-20 sm:py-28`}>
-          <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr] lg:items-baseline lg:gap-20">
-            <h2 className={H2}>Why this matters</h2>
-            <p className="max-w-2xl text-lg leading-relaxed text-zinc-600 dark:text-zinc-400">
-              AI builders add sign-ups, analytics and payments in seconds, but
-              not the privacy policy, cookie consent or database rules those
-              features need. The good news: most of what we find takes minutes
-              to fix once you know it&rsquo;s there.
-            </p>
-          </div>
-          <dl className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {RISKS.map((risk) => (
-              <div key={risk.name} className="glass flex flex-col rounded-2xl p-6 sm:p-7">
-                <dt className="mt-4 text-lg font-semibold">{risk.name}</dt>
-                <dd className="order-first text-4xl font-semibold tracking-tight text-red-500 tabular-nums">
-                  <SlotText text={risk.stat} />
-                </dd>
-                <dd className="mt-2 leading-relaxed text-zinc-400">{risk.text}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
-
-      <section>
-        <div className={`${CONTAINER} grid gap-10 py-20 sm:py-28 lg:grid-cols-[1fr_1.2fr] lg:gap-20`}>
-          <div>
-            <h2 className={H2}>We only ever read</h2>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-zinc-600 dark:text-zinc-400">
-              BreachFlag never changes your code, your database or your
-              settings, and it can&rsquo;t break your app. It looks, reports and
-              hands you the fix.
-            </p>
-          </div>
-          <ul className="space-y-4 text-lg">
-            {READ_ONLY.map((line) => (
-              <li key={line} className="flex gap-3 leading-snug">
-                <svg aria-hidden="true" viewBox="0 0 16 16" width="18" height="18" className="mt-1 shrink-0 text-red-500" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M3 8.5l3 3 7-7" />
-                </svg>
-                {line}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section>
-        <div className={`${CONTAINER} py-20 sm:py-28`}>
           <h2 className={`max-w-2xl ${H2}`}>Your app changes every day. So do the risks.</h2>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-zinc-600 dark:text-zinc-400">
             A one-off check only tells you about today. Monitoring checks again
@@ -374,6 +398,23 @@ export default function Home() {
       <Suspense fallback={null}>
         <RecentRuleChanges />
       </Suspense>
+
+      <section id="faq" className="scroll-mt-8">
+        <div className={`${CONTAINER} py-20 sm:py-28`}>
+          <h2 className={`max-w-2xl ${H2}`}>Questions</h2>
+          <div className="mt-10 max-w-3xl divide-y divide-zinc-200 border-y border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
+            {FAQ.map((item) => (
+              <details key={item.q} className="group py-5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-lg font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 [&::-webkit-details-marker]:hidden">
+                  {item.q}
+                  <span aria-hidden="true" className="shrink-0 text-xl text-zinc-500 transition-transform group-open:rotate-45">+</span>
+                </summary>
+                <p className="mt-3 leading-relaxed text-zinc-600 dark:text-zinc-400">{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
 
       <section id="pricing" className="scroll-mt-8">
         <div className={`${CONTAINER} py-20 sm:py-28`}>

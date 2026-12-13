@@ -32,9 +32,8 @@ function CopyButton({ text, label }: { text: string; label: string }) {
 
 export function QuickCheck() {
   return (
-    <div className="mt-8 max-w-[34rem] rounded-xl border border-zinc-800 bg-zinc-950/60 p-4">
-      <p className="text-sm font-medium text-zinc-200">Want a quick check first? No sign-up.</p>
-      <p className="mt-1 text-sm text-zinc-400">Paste this into Claude, Cursor or any AI coding assistant:</p>
+    <div className="max-w-[34rem] rounded-xl border border-zinc-800 bg-zinc-950/60 p-4">
+      <p className="text-sm text-zinc-400">Paste this into Claude, Cursor or any AI coding assistant:</p>
       <div className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-zinc-800 bg-black px-3 py-2.5">
         <code className="text-[13px] text-zinc-100">
           Run npx breachflag on <span className="text-red-400">[my app]</span>

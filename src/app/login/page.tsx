@@ -13,7 +13,7 @@ const ERRORS: Record<string, string> = {
   link: "Sign-in didn't complete. Please try again.",
 };
 
-type LoginSearchParams = Promise<{ error?: string }>;
+type LoginSearchParams = Promise<{ error?: string; guide?: string }>;
 
 export default function LoginPage({ searchParams }: { searchParams: LoginSearchParams }) {
   return (
@@ -32,9 +32,15 @@ export default function LoginPage({ searchParams }: { searchParams: LoginSearchP
           <LoginError searchParams={searchParams} />
         </Suspense>
         <GitHubSignIn className="mt-6" />
-        <SetupGuide>
-          <GitHubSignIn />
-        </SetupGuide>
+        <Suspense
+          fallback={
+            <SetupGuide>
+              <GitHubSignIn />
+            </SetupGuide>
+          }
+        >
+          <Guide searchParams={searchParams} />
+        </Suspense>
         <TermsNote className="mt-4" />
         <p className="mt-4 text-xs text-zinc-500">
           Signing in shares your GitHub username and email with us. We only see
@@ -56,6 +62,15 @@ function GitHubSignIn({ className }: { className?: string }) {
         Continue with GitHub
       </button>
     </form>
+  );
+}
+
+async function Guide({ searchParams }: { searchParams: LoginSearchParams }) {
+  const { guide } = await searchParams;
+  return (
+    <SetupGuide defaultOpen={guide === "open"}>
+      <GitHubSignIn />
+    </SetupGuide>
   );
 }
 
