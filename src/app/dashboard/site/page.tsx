@@ -22,6 +22,7 @@ const STATUS: ToastMessages = {
   badurl: { text: "That doesn't look like a website address. Try something like myapp.lovable.app or www.myapp.com.", bad: true },
   unreachable: { text: "We couldn't reach that address. Check it's spelled correctly and the site is published.", bad: true },
   error: { text: "Something went wrong saving that. Please try again.", bad: true },
+  authorise: { text: "Tick the box to confirm you own the site and authorise the tests, then check again.", bad: true },
 };
 
 const BUTTON =
@@ -67,7 +68,8 @@ async function SiteSettings({ searchParams }: { searchParams: SiteSearchParams }
       </p>
       <p className="mt-3 text-sm text-zinc-400">
         We visit your site like a normal visitor. We never log in, submit forms,
-        send attack traffic or change anything.
+        send attack traffic or change anything. To see whether your database is
+        open, we only count rows a stranger could read, and never download them.
       </p>
 
       <Toast param="status" messages={STATUS} />
@@ -131,6 +133,13 @@ async function SiteSettings({ searchParams }: { searchParams: SiteSearchParams }
 
           <form action={checkSite} className="mt-6">
             <input type="hidden" name="repo" value={repo} />
+            <label className="mb-4 flex items-start gap-2.5 text-sm text-zinc-300">
+              <input type="checkbox" name="authorise" value="yes" required className="mt-0.5 h-4 w-4 shrink-0 accent-red-600" />
+              <span>
+                I own this site and authorise BreachFlag to test it as a logged-out visitor, including checking
+                whether its database can be read with the public key it sends to every visitor.
+              </span>
+            </label>
             <SubmitButton pending="Checking your site…" className={`${BUTTON} bg-white text-zinc-900 hover:bg-zinc-200`}>
               I&apos;ve published it, check now
             </SubmitButton>

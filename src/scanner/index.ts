@@ -2,7 +2,7 @@ import { detectBuilders } from "./builders";
 import { loadRepository } from "./files";
 import { appStructureCheck } from "./checks/app-structure";
 import { codePatternsCheck } from "./checks/code-patterns";
-import { databaseRulesCheck } from "./checks/database-rules";
+import { databaseRulesCheck, publicTableNames } from "./checks/database-rules";
 import { detectVendors } from "./checks/detect";
 import { appKind } from "./checks/helpers";
 import { secretsCheck } from "./checks/secrets";
@@ -78,6 +78,8 @@ export type ScanResult = {
   /** AI building tools the app was made with (Lovable, Cursor and so on), for anonymous statistics. */
   builders: string[];
   filesScanned: number;
+  /** Public database tables found in the SQL files, so the live test can try them by name. */
+  tables: string[];
   counts: { high: number; med: number; low: number };
 };
 
@@ -135,6 +137,7 @@ export async function scanContext(ctx: RepoContext): Promise<ScanResult> {
     vendors,
     builders: detectBuilders(ctx),
     filesScanned: ctx.files.length,
+    tables: publicTableNames(ctx.files),
     counts,
   };
 }

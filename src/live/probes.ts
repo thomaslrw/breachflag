@@ -157,13 +157,44 @@ export async function sourceMapProbe(scriptUrls: string[], opts: ProbeOptions): 
   return [];
 }
 
+// Column names that mean a table holds personal or sensitive data, with the
+// plain words we use in the result ("email addresses", not "email").
+const SENSITIVE: [RegExp, string][] = [
+  [/e_?mail/i, "email addresses"],
+  [/phone|mobile/i, "phone numbers"],
+  [/^(full_?name|first_?name|last_?name|name|display_?name)$/i, "names"],
+  [/address|postcode|zip/i, "home addresses"],
+  [/birth|^dob$/i, "dates of birth"],
+  [/password|pass_?hash/i, "passwords"],
+  [/token|secret|api_?key/i, "keys and tokens"],
+  [/card|iban|account_number|sort_?code/i, "payment details"],
+  [/ip_?address/i, "IP addresses"],
+  [/message|content|body|note/i, "messages"],
+];
+
+/** Plain-word labels for the sensitive columns in a table, from the database's own description of it. */
+export function sensitiveLabels(columns: string[]): string[] {
+  const out: string[] = [];
+  for (const [re, label] of SENSITIVE) if (columns.some((c) => re.test(c)) && !out.includes(label)) out.push(label);
+  return out;
+}
+
+/** Writes "a, b and c". */
+function listWords(items: string[]): string {
+  return items.length <= 1 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}
+
 /**
- * SEC-01: tables readable with the public Supabase key. Asks only for a row
- * count (HEAD with Prefer: count=exact), so no customer data is ever downloaded.
+ * SEC-01: tables readable with the public Supabase key. This is the test a
+ * stranger could run: it uses only the key the site sends to every visitor,
+ * and asks only for a row count (HEAD with Prefer: count=exact), so no
+ * customer data is ever downloaded. Tables come from the database's own list
+ * and, when that's closed, from the table names in the repository's SQL.
  */
 export async function supabaseProbe(
   bundles: string[],
   opts: ProbeOptions,
+  tableHints: string[] = [],
 ): Promise<{ findings: Finding[]; ran: boolean }> {
   const all = bundles.join("\n");
   const url = /https:\/\/[a-z0-9]{20}\.supabase\.co/.exec(all)?.[0];
@@ -180,20 +211,29 @@ export async function supabaseProbe(
 
   const headers: Record<string, string> = { apikey: key };
   if (key.startsWith("eyJ")) headers.Authorization = `Bearer ${key}`;
-  const spec = await get(`${url}/rest/v1/`, opts, { headers });
-  if (!spec || spec.res.status !== 200) return { findings: [], ran: true };
-  let tables: string[] = [];
-  try {
-    const json = JSON.parse(spec.text) as { paths?: Record<string, unknown> };
-    tables = Object.keys(json.paths ?? {})
-      .map((p) => p.replace(/^\//, ""))
-      .filter((t) => t && !t.startsWith("rpc/"))
-      .slice(0, 40);
-  } catch {
-    return { findings: [], ran: true };
-  }
 
-  const open: { table: string; rows: number }[] = [];
+  // The database's own list of tables and their columns, when it shares it.
+  const columns = new Map<string, string[]>();
+  const spec = await get(`${url}/rest/v1/`, opts, { headers });
+  if (spec && spec.res.status === 200) {
+    try {
+      const json = JSON.parse(spec.text) as {
+        paths?: Record<string, unknown>;
+        definitions?: Record<string, { properties?: Record<string, unknown> }>;
+      };
+      for (const p of Object.keys(json.paths ?? {})) {
+        const t = p.replace(/^\//, "");
+        if (t && !t.startsWith("rpc/")) columns.set(t, Object.keys(json.definitions?.[t]?.properties ?? {}));
+      }
+    } catch {
+      // fall back to the repository's table names
+    }
+  }
+  for (const t of tableHints) if (/^[a-z_]\w*$/i.test(t) && !columns.has(t)) columns.set(t, []);
+  if (columns.size === 0) return { findings: [], ran: Boolean(spec) };
+  const tables = [...columns.keys()].slice(0, 50);
+
+  const open: { table: string; rows: number; labels: string[] }[] = [];
   for (const table of tables) {
     try {
       const res = await safeFetch(`${url}/rest/v1/${encodeURIComponent(table)}?select=*`, {
@@ -203,23 +243,31 @@ export async function supabaseProbe(
         timeoutMs: 8000,
       });
       const total = Number(/\/(\d+)$/.exec(res.headers.get("content-range") ?? "")?.[1] ?? 0);
-      if (res.ok && total > 0) open.push({ table, rows: total });
+      if (res.ok && total > 0) open.push({ table, rows: total, labels: sensitiveLabels(columns.get(table) ?? []) });
     } catch {
       // unreachable table: treat as protected
     }
   }
   if (open.length === 0) return { findings: [], ran: true };
+
+  // Lead with what a stranger can see: personal data first, biggest tables first.
+  open.sort((a, b) => b.labels.length - a.labels.length || b.rows - a.rows);
+  const labels = [...new Set(open.flatMap((o) => o.labels))];
+  const rows = open.reduce((n, o) => n + o.rows, 0).toLocaleString("en-GB");
+  const title = labels.length
+    ? `Anyone can read ${listWords(labels.slice(0, 3))} from your database`
+    : `${open.length} database table${open.length === 1 ? "" : "s"} readable by anyone`;
   return {
     ran: true,
     findings: [
       {
         checkId: "SEC-01",
         severity: "high",
-        title: `${open.length} database table${open.length === 1 ? "" : "s"} readable by anyone`,
-        detail: `Using only the public key that your site sends to every visitor, we could read rows from: ${open
+        title,
+        detail: `We tested your live app as a logged-out stranger, using only the public key your site sends to every visitor, and could read ${rows} row${rows === "1" ? "" : "s"}: ${open
           .slice(0, 8)
-          .map((o) => `${o.table} (${o.rows} row${o.rows === 1 ? "" : "s"})`)
-          .join(", ")}. We only counted rows and didn't download any data, but anyone else could.`,
+          .map((o) => `${o.table} (${o.rows.toLocaleString("en-GB")} row${o.rows === 1 ? "" : "s"}${o.labels.length ? `, with ${listWords(o.labels)}` : ""})`)
+          .join("; ")}. We only counted rows and didn't download any data, but anyone else could.`,
         fix: "In Supabase, turn on row level security for each of these tables and add policies so people can only read their own rows. Tables meant to be public (like a product list) are fine once you've confirmed that.",
         file: `${url}/rest/v1/`,
       },

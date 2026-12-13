@@ -31,6 +31,8 @@ export type LiveOptions = ProbeOptions & {
   executablePath?: string;
   /** Called as each stage starts, for the live progress list. */
   onStep?: (label: string) => void;
+  /** Table names from the repository, tried when the database doesn't list its tables. */
+  tables?: string[];
 };
 
 const AXE_MAP: Record<string, { id: string; title: (n: number) => string; fix: string }> = {
@@ -443,7 +445,7 @@ export async function runLiveCheck(siteUrl: string, opts: LiveOptions = {}): Pro
         file: site.href,
       });
     }
-    const supa = await supabaseProbe(home.bundles, opts);
+    const supa = await supabaseProbe(home.bundles, opts, opts.tables);
     findings.push(...supa.findings);
     if (supa.ran && supa.findings.length === 0) passed.push("SEC-01");
     findings.push(...(await sourceMapProbe(home.scripts.filter((s) => s.sameOrigin).map((s) => s.url), opts)));

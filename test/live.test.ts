@@ -79,3 +79,55 @@ test("Supabase probe counts rows without downloading them", async () => {
     globalThis.fetch = realFetch;
   }
 });
+
+test("Supabase probe names the personal data a stranger can read", async () => {
+  const { supabaseProbe, sensitiveLabels } = await import("../src/live/probes");
+  assert.deepEqual(sensitiveLabels(["id", "email", "full_name", "created_at"]), ["email addresses", "names"]);
+  assert.deepEqual(sensitiveLabels(["id", "price", "title"]), []);
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = (async (input: string | URL | Request) => {
+    const url = String(input);
+    if (url.endsWith("/rest/v1/"))
+      return new Response(
+        JSON.stringify({
+          paths: { "/profiles": {}, "/products": {} },
+          definitions: { profiles: { properties: { id: {}, email: {}, phone: {} } }, products: { properties: { id: {}, title: {} } } },
+        }),
+      );
+    if (url.includes("/profiles")) return new Response(null, { status: 206, headers: { "content-range": "0-0/1240" } });
+    if (url.includes("/products")) return new Response(null, { status: 206, headers: { "content-range": "0-0/12" } });
+    return new Response(null, { status: 404 });
+  }) as typeof fetch;
+  try {
+    const jwt = (o: object) => `eyJhbGciOiJIUzI1NiJ9.${Buffer.from(JSON.stringify(o)).toString("base64url")}.c2lnbmF0dXJlc2lnbmF0dXJl`;
+    const bundle = `const u="https://abcdefghijklmnopqrst.supabase.co";const k="${jwt({ role: "anon" })}";`;
+    const r = await supabaseProbe([bundle], { allowPrivate: true });
+    assert.equal(r.findings[0].title, "Anyone can read email addresses and phone numbers from your database");
+    assert.match(r.findings[0].detail, /^We tested your live app as a logged-out stranger/);
+    assert.match(r.findings[0].detail, /profiles \(1,240 rows, with email addresses and phone numbers\); products \(12 rows\)/);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
+test("Supabase probe falls back to the repository's table names when the list is closed", async () => {
+  const { supabaseProbe } = await import("../src/live/probes");
+  const realFetch = globalThis.fetch;
+  const seen: string[] = [];
+  globalThis.fetch = (async (input: string | URL | Request) => {
+    const url = String(input);
+    seen.push(url);
+    if (url.endsWith("/rest/v1/")) return new Response("{}", { status: 401 });
+    if (url.includes("/orders")) return new Response(null, { status: 206, headers: { "content-range": "0-0/7" } });
+    return new Response(null, { status: 401 });
+  }) as typeof fetch;
+  try {
+    const bundle = `const u="https://abcdefghijklmnopqrst.supabase.co";const k="sb_publishable_abcdefghijklmnopqrstuvwx";`;
+    const r = await supabaseProbe([bundle], { allowPrivate: true }, ["orders", "bad name;drop"]);
+    assert.equal(r.ran, true);
+    assert.match(r.findings[0].detail, /orders \(7 rows\)/);
+    assert.ok(!seen.some((u) => u.includes("drop")), "ignores table names that aren't plain identifiers");
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});

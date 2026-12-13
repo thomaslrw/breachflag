@@ -35,6 +35,16 @@ function tableColumns(sql: string, into: Map<string, string>) {
   }
 }
 
+/** Names of the public tables created in the repository's SQL files, for the live database test. */
+export function publicTableNames(files: { path: string; content: string }[]): string[] {
+  const out = new Set<string>();
+  for (const f of files) {
+    if (!f.path.toLowerCase().endsWith(".sql")) continue;
+    for (const m of f.content.matchAll(CREATE_TABLE)) if (isPublic(m[1])) out.add(m[2].toLowerCase());
+  }
+  return [...out].slice(0, 60);
+}
+
 function isPublic(schema: string | undefined): boolean {
   return !schema || schema.toLowerCase() === "public";
 }

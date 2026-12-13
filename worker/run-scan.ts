@@ -120,7 +120,7 @@ export async function runScan(
   findings.push(...history.findings.map((f) => ({ ...f, source: "code" })));
 
   // Live site: only if the user verified they control it, and it still checks out.
-  const live = await liveCheck(db, scan, (label) => progress.start(label));
+  const live = await liveCheck(db, scan, (label) => progress.start(label), result.tables);
   if (live.result) progress.add("Live site checked", `${live.result.pages.length} page${live.result.pages.length === 1 ? "" : "s"} visited`, live.result.findings.length);
   else progress.skip("Live site", live.note ?? "No live site added. Add one for the checks only a visit can do.");
   if (live.result) {
@@ -288,6 +288,7 @@ async function liveCheck(
   db: SupabaseClient,
   scan: ScanRow,
   onStep?: (label: string) => void,
+  tables?: string[],
 ): Promise<{ result?: Awaited<ReturnType<typeof runLiveCheck>>; url?: string; note?: string }> {
   const { data: site } = await db
     .from("sites")
@@ -304,7 +305,7 @@ async function liveCheck(
     };
   }
   try {
-    return { url, result: await runLiveCheck(url, { executablePath: process.env.CHROMIUM_PATH || undefined, onStep }) };
+    return { url, result: await runLiveCheck(url, { executablePath: process.env.CHROMIUM_PATH || undefined, onStep, tables }) };
   } catch {
     return { url, note: "The live site check didn't finish this time. Your code checks are below; try scanning again." };
   }

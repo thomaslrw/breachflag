@@ -90,13 +90,19 @@ const MCP_STEPS = [
 
 const H2 = "text-3xl leading-tight font-semibold tracking-tight sm:text-4xl";
 const OPTION_LABEL = "text-base font-semibold text-zinc-900 dark:text-zinc-100";
+// The live database test, told as what it gets people.
+const LIVE_OUTCOMES = [
+  { title: "Know if your users' data is exposed", text: "See exactly what a stranger could read, like emails, phone numbers and messages, and how many rows." },
+  { title: "Catch what your code doesn't show", text: "Changed a rule in the Supabase dashboard? Your code won't show it. Your daily test will." },
+  { title: "Close it in one prompt", text: "Paste the fix into your AI builder. The next test proves it's locked down." },
+];
 const OPTION_CARD = "rounded-xl border border-zinc-800 bg-zinc-950/60 p-4";
 
 // Questions that stop people signing up, answered before pricing.
 const FAQ = [
   {
     q: "Why not just ask Claude or Cursor to check my code?",
-    a: "You can, and it's a good habit. But an AI assistant checks what you think to ask about, once. BreachFlag runs every one of its checks on every scan, visits your live site like a normal visitor, keeps up with rule changes, and checks again each time your code changes.",
+    a: "Claude reads your code and makes an educated guess. BreachFlag tests your live app the way a stranger would and shows proof, like how many users' emails anyone could read. It also catches settings changed outside your code, keeps up with rule changes, and re-checks every time your code changes, without you having to ask.",
   },
   {
     q: "Do you change my code?",
@@ -186,6 +192,60 @@ export default function Home() {
             <div className="min-w-0">
               <HeroScan />
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="live-test">
+        <div className={`${CONTAINER} py-12 sm:py-24`}>
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-16">
+            <div>
+              <h2 className={H2}>Find out what strangers can see</h2>
+              <p className="mt-3 max-w-xl text-base leading-relaxed text-zinc-600 sm:mt-4 sm:text-lg dark:text-zinc-400">
+                BreachFlag tests your live app as a logged-out visitor, with the same public key your site
+                gives everyone. If your users&rsquo; data is exposed, you find out first, with proof and the fix.
+              </p>
+              <ul className="mt-6 space-y-4 sm:mt-8">
+                {LIVE_OUTCOMES.map((o) => (
+                  <li key={o.title} className="flex gap-3">
+                    <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-red-600" />
+                    <div>
+                      <h3 className="font-semibold">{o.title}</h3>
+                      <p className="mt-0.5 text-sm leading-relaxed text-zinc-400 sm:text-base">{o.text}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <figure className="glass rounded-2xl p-4 sm:p-6" aria-label="Example live test result">
+              <figcaption className="flex items-center justify-between gap-3 text-xs text-zinc-500">
+                <span>Live test, logged out</span>
+                <span>Example</span>
+              </figcaption>
+              <p className="mt-4 flex items-start gap-2 font-semibold sm:text-lg">
+                <span aria-hidden="true" className="mt-0.5 text-red-500">&#9873;</span>
+                Anyone can read email addresses and phone numbers from your database
+              </p>
+              <p className="mt-1 text-xs text-red-500">High / Security</p>
+              <dl className="mt-4 divide-y divide-white/10 rounded-lg text-xs glass-inset sm:text-sm">
+                {[
+                  ["profiles", "1,240 rows", "emails, phones"],
+                  ["messages", "8,912 rows", "messages"],
+                  ["products", "36 rows", "no personal data"],
+                ].map(([table, rows, what]) => (
+                  <div key={table} className="flex items-center justify-between gap-3 px-3 py-2">
+                    <dt className="font-mono text-zinc-200">{table}</dt>
+                    <dd className="text-right text-zinc-400">
+                      {rows} <span className="text-zinc-600">&middot;</span> {what}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-4 text-xs leading-relaxed text-zinc-500">
+                We count rows and never download them. Then you get one prompt that locks the tables down,
+                and the next test confirms it.
+              </p>
+            </figure>
           </div>
         </div>
       </section>

@@ -19,6 +19,7 @@ const FREE = [
 const MONITORING = [
   "All 442 checks: your code, Git history, live site and an AI review of your policies",
   "A scan every time your code changes, so new issues are caught the same day",
+  "A daily test of your live app as a stranger: can anyone read your users' data?",
   "A daily check of your live site, its trackers, headers and certificates",
   "Alerts on your phone, Slack or Discord, only when something new appears",
   "One prompt that fixes everything, and MCP so your coding agent sees the results",

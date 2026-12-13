@@ -225,6 +225,8 @@ export async function checkSite(formData: FormData) {
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
   const repo = String(formData.get("repo") ?? "");
+  // The owner's authorisation to test the site; verified_at records when they gave it.
+  if (formData.get("authorise") !== "yes") redirect(sitePage(repo, "authorise"));
   const { data: site } = await supabase
     .from("sites")
     .select("id, url, token")
