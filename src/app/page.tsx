@@ -10,7 +10,6 @@ import { HeroScan } from "@/components/landing/hero-scan";
 import { AgentChat } from "@/components/landing/agent-chat";
 import { FromPrice, Pricing, PricingCards } from "@/components/landing/pricing";
 import { SiteNav } from "@/components/site-nav";
-import { RecentRuleChanges } from "@/components/landing/rule-changes";
 import { McpSetup } from "@/components/landing/mcp-setup";
 
 // Black, white and greys, with red kept for high-severity issues and small accents.
@@ -27,22 +26,6 @@ const STEPS = [
   {
     title: "Fix it with your AI",
     text: "Each issue says why it matters and how to fix it. Copy one prompt into Claude, Cursor, Lovable or Bolt and it makes the changes. Your next check confirms it's fixed.",
-  },
-];
-
-// Why a one-off scan isn't enough: what keeps changing after it.
-const WHY_ONGOING = [
-  {
-    title: "Every prompt can undo a fix",
-    text: "AI builders rewrite whole files. A fix from last week can quietly come back.",
-  },
-  {
-    title: "Laws and store rules change",
-    text: "Privacy law, AI rules and store policies change. New checks run on your app automatically.",
-  },
-  {
-    title: "Packages get new flaws",
-    text: "New flaws are found in popular packages every week. Safe on Monday, vulnerable by Friday.",
   },
 ];
 
@@ -365,28 +348,6 @@ export default function Home() {
         <McpSetup />
         </div>
       </section>
-
-      <section>
-        <div className={`${CONTAINER} py-12 sm:py-24`}>
-          <h2 className={`max-w-2xl ${H2}`}>Your app changes every day. So do the risks.</h2>
-          <p className="mt-3 max-w-2xl text-base leading-relaxed text-zinc-600 sm:mt-4 sm:text-lg dark:text-zinc-400">
-            A one-off check only covers today. Monitoring checks again whenever
-            something changes, and tells you only when there&rsquo;s something new.
-          </p>
-          <div className="mt-6 grid gap-3 sm:mt-12 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
-            {WHY_ONGOING.map((w) => (
-              <div key={w.title} className="glass rounded-2xl p-4 sm:p-6">
-                <h3 className="font-semibold">{w.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-zinc-400">{w.text}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <Suspense fallback={null}>
-        <RecentRuleChanges />
-      </Suspense>
 
       <section id="faq" className="scroll-mt-8">
         <div className={`${CONTAINER} py-12 sm:py-24`}>
