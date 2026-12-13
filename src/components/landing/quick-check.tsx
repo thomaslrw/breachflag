@@ -32,9 +32,9 @@ function CopyButton({ text, label }: { text: string; label: string }) {
 
 export function QuickCheck() {
   return (
-    <div className="max-w-[34rem] rounded-xl border border-zinc-800 bg-zinc-950/60 p-3.5 sm:p-4">
+    <div>
       <p className="text-sm text-zinc-400">
-        Paste into your coding agent{" "}
+        Free quick check. Paste into your coding agent{" "}
         <span className="text-xs text-zinc-500">
           (needs{" "}
           <a

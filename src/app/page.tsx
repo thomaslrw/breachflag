@@ -98,6 +98,7 @@ const MCP_STEPS = [
 
 const H2 = "text-3xl leading-tight font-semibold tracking-tight sm:text-4xl";
 const OPTION_LABEL = "text-base font-semibold text-zinc-900 dark:text-zinc-100";
+const OPTION_CARD = "rounded-xl border border-zinc-800 bg-zinc-950/60 p-4";
 
 // Questions that stop people signing up, answered before pricing.
 const FAQ = [
@@ -150,28 +151,27 @@ export default function Home() {
                 whether you built it with Lovable, Base44, Cursor or Claude Code. Then fix it
                 with one prompt.
               </p>
-              <ol className="mt-7 max-w-[34rem] space-y-6 sm:mt-9 sm:space-y-7">
-                <li>
-                  <h2 className={OPTION_LABEL}>
-                    Cursor or Claude Code? Free quick check
-                  </h2>
-                  <div className="mt-2.5">
+              <ol className="mt-7 max-w-[34rem] space-y-3 sm:mt-9">
+                <li className={OPTION_CARD}>
+                  <h2 className={OPTION_LABEL}>Cursor or Claude Code?</h2>
+                  <div className="mt-1">
                     <QuickCheck />
                   </div>
                 </li>
-                <li>
+                <li className={OPTION_CARD}>
                   <h2 className={OPTION_LABEL}>Code on GitHub?</h2>
-                  <div className="mt-2.5">
+                  <p className="mt-1 text-sm text-zinc-400">Connect your repo for the full scan.</p>
+                  <div className="mt-3">
                     <GitHubButton />
                   </div>
-                  <p className="mt-2.5 text-sm text-zinc-500">
+                  <p className="mt-3 text-sm text-zinc-500">
                     Full scan and Monitoring from{" "}
                     <Suspense fallback="£4.99">
                       <FromPrice />
                     </Suspense>
                     /month
                   </p>
-                  <p className="mt-1.5 text-xs leading-relaxed text-zinc-500">
+                  <p className="mt-1 text-xs leading-relaxed text-zinc-500">
                     Read-only, and we never change your code. By continuing you accept our{" "}
                     <Link href="/terms" className="underline underline-offset-2 hover:text-zinc-300">
                       Terms
@@ -183,13 +183,15 @@ export default function Home() {
                     .
                   </p>
                 </li>
-                <li>
+                <li className={OPTION_CARD}>
                   <h2 className={OPTION_LABEL}>Built in Lovable or Base44?</h2>
+                  <p className="mt-1 text-sm text-zinc-400">Link your app to GitHub, then run the full scan.</p>
                   <Link
                     href="/login?guide=open"
-                    className="mt-2 inline-block text-base font-medium underline decoration-red-600 decoration-2 underline-offset-[6px] hover:decoration-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 dark:hover:decoration-white"
+                    className="mt-3 inline-flex items-center gap-2 rounded-lg border border-zinc-700 px-5 py-3 text-base font-medium text-zinc-100 hover:bg-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
                   >
-                    Set up in 3 steps &rarr;
+                    Set up in 3 steps
+                    <span aria-hidden="true">&rarr;</span>
                   </Link>
                 </li>
               </ol>
