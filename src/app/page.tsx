@@ -161,17 +161,17 @@ export default function Home() {
                 </li>
                 <li>
                   <h2 className={OPTION_LABEL}>Code on GitHub?</h2>
-                  <p className="mt-1 text-sm text-zinc-500">
+                  <div className="mt-2.5">
+                    <GitHubButton />
+                  </div>
+                  <p className="mt-2.5 text-sm text-zinc-500">
                     Full scan and Monitoring from{" "}
                     <Suspense fallback="£4.99">
                       <FromPrice />
                     </Suspense>
                     /month
                   </p>
-                  <div className="mt-2.5">
-                    <GitHubButton />
-                  </div>
-                  <p className="mt-2.5 text-xs leading-relaxed text-zinc-500">
+                  <p className="mt-1.5 text-xs leading-relaxed text-zinc-500">
                     Read-only, and we never change your code. By continuing you accept our{" "}
                     <Link href="/terms" className="underline underline-offset-2 hover:text-zinc-300">
                       Terms
