@@ -145,7 +145,7 @@ export default function Home() {
               </p>
               <ol className="mt-7 max-w-[34rem] space-y-3 sm:mt-9">
                 <li className={OPTION_CARD}>
-                  <h2 className={OPTION_LABEL}>Cursor or Claude Code?</h2>
+                  <h2 className={OPTION_LABEL}>Free check</h2>
                   <div className="mt-1">
                     <QuickCheck />
                   </div>
@@ -165,11 +165,11 @@ export default function Home() {
                   </p>
                   <p className="mt-1 text-xs leading-relaxed text-zinc-500">
                     Read-only, and we never change your code. By continuing you accept our{" "}
-                    <Link href="/terms" className="underline underline-offset-2 hover:text-zinc-300">
+                    <Link href="/terms" className="text-red-500 underline decoration-red-500 underline-offset-2 hover:text-red-400">
                       Terms
                     </Link>{" "}
                     and confirm you&apos;ve read our{" "}
-                    <Link href="/privacy" className="underline underline-offset-2 hover:text-zinc-300">
+                    <Link href="/privacy" className="text-red-500 underline decoration-red-500 underline-offset-2 hover:text-red-400">
                       Privacy notice
                     </Link>
                     .
@@ -180,10 +180,9 @@ export default function Home() {
                   <p className="mt-1 text-sm text-zinc-400">Link your app to GitHub, then run the full scan.</p>
                   <Link
                     href="/login?guide=open"
-                    className="mt-3 inline-flex items-center gap-2 rounded-lg border border-zinc-700 px-5 py-3 text-base font-medium text-zinc-100 hover:bg-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
+                    className="mt-3 inline-flex items-center rounded-lg border border-red-600 px-5 py-3 text-base font-medium text-zinc-100 hover:bg-red-950/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
                   >
                     Set up in 3 steps
-                    <span aria-hidden="true">&rarr;</span>
                   </Link>
                 </li>
               </ol>

@@ -33,8 +33,8 @@ function CopyButton({ text, label }: { text: string; label: string }) {
 export function QuickCheck() {
   return (
     <div>
-      <p className="text-sm text-zinc-400">
-        Free quick check. Paste into your coding agent{" "}
+      <p className="whitespace-nowrap text-sm text-zinc-400">
+        Paste into your coding agent{" "}
         <span className="text-xs text-zinc-500">
           (needs{" "}
           <a
