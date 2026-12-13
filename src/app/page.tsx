@@ -131,14 +131,15 @@ export default function Home() {
           {/* The graphic runs from the top of the headline's capital letters to the bottom of the quick check card. */}
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] lg:items-stretch lg:gap-16 xl:gap-20">
             <div className="min-w-0">
-              <h1 className="text-[2rem] leading-[1.08] font-semibold tracking-tight text-balance [text-box:trim-start_cap_alphabetic] min-[400px]:text-[2.2rem] sm:text-5xl lg:text-[2.6rem] xl:text-[2.95rem]">
-                Security and compliance{" "}
-                <span className="sm:block sm:text-zinc-400 sm:dark:text-zinc-500">scanning for software.</span>
+              <h1 className="text-[2rem] leading-[1.05] font-semibold tracking-tight text-white [text-box:trim-start_cap_alphabetic] min-[375px]:text-[2.15rem] min-[390px]:text-[2.2rem] min-[414px]:text-[2.35rem] min-[430px]:text-[2.45rem] sm:text-[3.2rem] md:text-6xl lg:text-[2.65rem] xl:text-[3.3rem]">
+                <span className="block">Security and</span>
+                <span className="block whitespace-nowrap">compliance scanning</span>
+                <span className="block">for software.</span>
               </h1>
-              <p className="mt-4 max-w-[34rem] text-lg leading-snug text-zinc-600 sm:mt-6 sm:text-xl dark:text-zinc-400">
+              <p className="mt-3 max-w-[36rem] text-lg leading-snug text-zinc-400 sm:text-xl lg:text-lg xl:text-xl">
                 Uncover and fix vulnerabilities the moment they appear.
               </p>
-              <ol className="mt-7 max-w-[34rem] space-y-3 sm:mt-9">
+              <ol className="mt-9 max-w-[34rem] space-y-3 sm:mt-12">
                 <li className={OPTION_CARD}>
                   <h2 className={OPTION_LABEL}>Free check</h2>
                   <div className="mt-1">
