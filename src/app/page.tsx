@@ -90,6 +90,46 @@ const MCP_STEPS = [
 
 const H2 = "text-3xl leading-tight font-semibold tracking-tight sm:text-4xl";
 const OPTION_LABEL = "text-base font-semibold text-zinc-900 dark:text-zinc-100";
+// Everything BreachFlag does, for the overview under the hero.
+const CAPABILITIES = [
+  {
+    group: "Scans your code",
+    items: [
+      { title: `${CATALOG.length} checks`, text: `${PILLARS[0].count} compliance rules and ${PILLARS[1].count} security checks on every scan.` },
+      { title: "Leaked keys", text: "Keys in your code, and old ones still sitting in your Git history." },
+      { title: "Risky packages", text: "Every package checked against the public vulnerability database." },
+      { title: "AI policy review", text: "Your privacy policy and terms read against what your app really does." },
+    ],
+  },
+  {
+    group: "Tests your live app",
+    items: [
+      { title: "Stranger test", text: "Whether anyone can read your database, files or Firebase data." },
+      { title: "Cookies and trackers", text: "What really loads, and whether your cookie banner works." },
+      { title: "Security and accessibility", text: "HTTPS, security headers, email settings and an audit of real pages." },
+      { title: "Public records", text: "Your domain, ICO registration and app store listings." },
+    ],
+  },
+  {
+    group: "Watches it for you",
+    items: [
+      { title: "Every change", text: "Checked again after every merge, and every day." },
+      { title: "New rules", text: "Privacy, AI and app store rule changes added as they happen." },
+      { title: "Alerts", text: "Phone, Slack, Discord or email, only when something new appears." },
+      { title: "Settings outside your code", text: "Optional read-only Supabase and Stripe checks." },
+    ],
+  },
+  {
+    group: "Helps you fix it",
+    items: [
+      { title: "One fix prompt", text: "Paste it into Claude, Cursor, Lovable or Bolt and it makes the changes." },
+      { title: "Inside your coding agent", text: "Your agent reads results and checks code before you merge." },
+      { title: "Proof it's fixed", text: "Scan again to confirm, with a record of what changed." },
+      { title: "Read-only", text: "We never change your code, database or settings." },
+    ],
+  },
+];
+
 // The live database test, told as what it gets people.
 const LIVE_OUTCOMES = [
   { title: "Know if your users' data is exposed", text: "See exactly what a stranger could read, like emails, phone numbers, messages and uploaded files." },
@@ -192,6 +232,27 @@ export default function Home() {
             <div className="min-w-0">
               <HeroScan />
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="everything">
+        <div className={`${CONTAINER} py-12 sm:py-24`}>
+          <h2 className={H2}>Everything BreachFlag does</h2>
+          <div className="mt-6 grid gap-x-8 gap-y-7 sm:mt-10 sm:grid-cols-2 sm:gap-y-8 lg:grid-cols-4">
+            {CAPABILITIES.map((g) => (
+              <div key={g.group}>
+                <h3 className="border-b border-red-600/60 pb-2 text-sm font-semibold uppercase tracking-wide text-zinc-300">{g.group}</h3>
+                <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-1">
+                  {g.items.map((c) => (
+                    <li key={c.title}>
+                      <p className="text-sm font-semibold sm:text-base">{c.title}</p>
+                      <p className="mt-0.5 text-xs leading-relaxed text-zinc-400 sm:text-sm">{c.text}</p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
         </div>
       </section>
