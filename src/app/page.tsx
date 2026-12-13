@@ -131,17 +131,12 @@ export default function Home() {
           {/* The graphic runs from the top of the headline's capital letters to the bottom of the quick check card. */}
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] lg:items-stretch lg:gap-16 xl:gap-20">
             <div className="min-w-0">
-              <h1 className="text-[1.9rem] leading-[1.06] font-semibold min-[380px]:text-[2.1rem] min-[420px]:text-[2.3rem] tracking-tight whitespace-nowrap [text-box:trim-start_cap_alphabetic] sm:text-6xl lg:text-[2.6rem] lg:whitespace-nowrap xl:text-[2.95rem]">
-                Your software works.
-                <span className="block text-zinc-400 dark:text-zinc-500">
-                  Now check it&rsquo;s
-                  <span className="block">legal and safe.</span>
-                </span>
+              <h1 className="text-[2rem] leading-[1.08] font-semibold tracking-tight text-balance [text-box:trim-start_cap_alphabetic] min-[400px]:text-[2.2rem] sm:text-5xl lg:text-[2.6rem] xl:text-[2.95rem]">
+                Security and compliance{" "}
+                <span className="sm:block sm:text-zinc-400 sm:dark:text-zinc-500">scanning for software.</span>
               </h1>
-              <p className="mt-5 max-w-[34rem] text-base leading-relaxed text-zinc-600 sm:mt-7 sm:text-lg dark:text-zinc-400">
-                Find what could get your software fined, hacked or hit with a surprise bill,
-                whether you built it with Lovable, Base44, Cursor or Claude Code. Then fix it
-                with one prompt.
+              <p className="mt-4 max-w-[34rem] text-lg leading-snug text-zinc-600 sm:mt-6 sm:text-xl dark:text-zinc-400">
+                Uncover and fix vulnerabilities the moment they appear.
               </p>
               <ol className="mt-7 max-w-[34rem] space-y-3 sm:mt-9">
                 <li className={OPTION_CARD}>

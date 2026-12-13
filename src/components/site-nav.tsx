@@ -17,7 +17,7 @@ export const NAV_LINKS = [
   { href: "/#pricing", label: "Pricing" },
 ];
 
-const LINK = "rounded-lg px-3 py-1.5 text-sm text-zinc-400 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600";
+const LINK = "rounded-lg px-2 py-1.5 min-[400px]:px-3 text-sm text-zinc-400 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600";
 
 export function SiteNav({ minimal = false }: { minimal?: boolean }) {
   return (
@@ -54,7 +54,7 @@ export function SiteNav({ minimal = false }: { minimal?: boolean }) {
               ))}
             </ul>
           </details>
-          <Link href="/login" className="rounded-lg px-3 py-1.5 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 glass-button">
+          <Link href="/login" className="whitespace-nowrap rounded-lg px-3 py-1.5 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 glass-button">
             Sign in
           </Link>
         </div>
