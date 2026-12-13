@@ -182,6 +182,12 @@ export default function Home() {
                 <div className="mt-1">
                   <QuickCheck />
                 </div>
+                <p className="mt-2.5 text-xs text-zinc-500">
+                  New to this, or on Lovable or Base44?{" "}
+                  <Link href="/free-scan" className="text-zinc-300 underline underline-offset-2 hover:text-white">
+                    Step-by-step free scan guide
+                  </Link>
+                </p>
               </div>
             </div>
             <div className="min-w-0">

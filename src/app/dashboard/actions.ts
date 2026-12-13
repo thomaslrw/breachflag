@@ -30,6 +30,50 @@ import { DISMISS_REASONS } from "@/lib/dismiss-reasons";
 import { CUSTOMER_VIEW_COOKIE, customerViewReady, inCustomerView } from "@/lib/customer-view";
 
 // Queues a scan of one repository. The scan server on Railway picks it up.
+// Free scans a person can start in 24 hours, across all their apps.
+const FREE_SCANS_PER_DAY = 3;
+
+/**
+ * The free scan for people who can't run `npx breachflag` themselves (Lovable
+ * and Base44 builders, mostly): the same code-only check, run on our servers
+ * on a repository they shared with BreachFlag. No Monitoring needed. A recent
+ * free result for the same app is reused rather than run again.
+ */
+export async function startFreeScan(formData: FormData) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
+  const installationId = Number(formData.get("installation_id"));
+  const repo = String(formData.get("repo") ?? "");
+  const { data: installation } = await supabase.from("github_installations").select("id").eq("id", installationId).maybeSingle();
+  if (!installation) redirect("/dashboard?scan=error");
+  const repos = await listInstallationRepos(installationId).catch(() => []);
+  if (!repos.some((r) => r.full_name === repo)) redirect("/dashboard?scan=error");
+
+  const admin = createAdminClient();
+  const since = new Date(Date.now() - 24 * 3600_000).toISOString();
+  const { data: recent } = await admin
+    .from("scans")
+    .select("id, target, status, summary")
+    .eq("user_id", user.id)
+    .eq("summary->>trigger", "free")
+    .gte("created_at", since)
+    .order("created_at", { ascending: false });
+  const sameApp = (recent ?? []).find((s) => s.target === repo && s.status !== "failed");
+  if (sameApp) {
+    const resultId = (sameApp.summary as { quickResult?: string } | null)?.quickResult;
+    redirect(resultId ? `/r/${resultId}` : `/dashboard/scans/${sameApp.id}`);
+  }
+  if ((recent ?? []).length >= FREE_SCANS_PER_DAY) redirect("/dashboard?scan=free-limit");
+
+  const scanId = await queueScan(admin, { userId: user.id, installationId, repo, trigger: "free" });
+  if (!scanId) redirect("/dashboard?scan=error");
+  redirect(`/dashboard/scans/${scanId}`);
+}
+
 export async function startScan(formData: FormData) {
   const supabase = await createClient();
   const {

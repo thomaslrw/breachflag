@@ -125,6 +125,9 @@ async function Report({ params, searchParams }: { params: Promise<{ id: string }
     .eq("id", id)
     .maybeSingle<Scan>();
   if (!scan) notFound();
+  // A finished free scan lives on its personal results page.
+  const freeResult = (scan.summary as { trigger?: string; quickResult?: string } | null)?.quickResult;
+  if (scan.status === "done" && freeResult) redirect(`/r/${freeResult}`);
 
   const name = scan.target.split("/")[1] ?? scan.target;
   const back = (

@@ -219,7 +219,7 @@ function AppRules({ rules, total }: { rules: Awaited<ReturnType<typeof allRuleCh
   );
 }
 
-const TRIGGER_LABEL: Record<string, string> = { push: "after a code change", daily: "daily check", manual: "you asked" };
+const TRIGGER_LABEL: Record<string, string> = { push: "after a code change", daily: "daily check", manual: "you asked", free: "free scan" };
 
 /** What happened to this app recently: scans, fixes and dismissals, newest first. */
 function Activity({

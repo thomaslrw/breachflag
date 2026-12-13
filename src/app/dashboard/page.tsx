@@ -11,7 +11,7 @@ import { inCustomerView } from "@/lib/customer-view";
 import { listInstallationRepos, type Repo } from "@/lib/github/app";
 import { createClient } from "@/lib/supabase/server";
 import { appPath } from "@/lib/dashboard-data";
-import { startScan } from "./actions";
+import { startFreeScan, startScan } from "./actions";
 
 export const metadata: Metadata = { title: "Your apps | BreachFlag" };
 
@@ -40,6 +40,7 @@ const MESSAGES: Record<string, { tone: "good" | "bad"; text: string }> = {
   taken: { tone: "bad", text: "That GitHub account is already connected to another BreachFlag login." },
   error: { tone: "bad", text: "Something went wrong connecting GitHub. Please try again." },
   scanerror: { tone: "bad", text: "We couldn't start that check. Check the repository is still shared with BreachFlag and try again." },
+  freelimit: { tone: "bad", text: "You've used today's 3 free scans. Try again tomorrow, or start Monitoring for checks on every change." },
 };
 
 const BUILDER_GUIDES = [
@@ -95,7 +96,7 @@ async function Apps({ searchParams }: { searchParams: DashboardSearchParams }) {
   if (!user) redirect("/login");
 
   const { github, scan, sort } = await searchParams;
-  const message = github ? MESSAGES[github] : scan === "error" ? MESSAGES.scanerror : undefined;
+  const message = github ? MESSAGES[github] : scan === "error" ? MESSAGES.scanerror : scan === "free-limit" ? MESSAGES.freelimit : undefined;
 
   const test = await inCustomerView(user);
   const exempt = !test && (!billingOn() || isFreeAccount(user));
@@ -518,6 +519,15 @@ function AppCard({
               }
             >
               {scan ? "Check again" : "Check now"}
+            </SubmitButton>
+          </form>
+        )}
+        {!busy && !plan && !exempt && (
+          <form action={startFreeScan}>
+            <input type="hidden" name="installation_id" value={installationId} />
+            <input type="hidden" name="repo" value={repo.full_name} />
+            <SubmitButton pending="Starting free scan…" className={`${BUTTON} border border-zinc-700 text-zinc-200 hover:bg-zinc-900`}>
+              Free scan
             </SubmitButton>
           </form>
         )}

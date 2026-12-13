@@ -44,6 +44,9 @@ export function newResultId(): string {
   return randomBytes(16).toString("base64url");
 }
 
+/** The version stamped on free scans we run on our servers (the CLI never uses it). */
+export const SERVER_SCAN_VERSION = "0.0.1";
+
 export const validResultId = (id: string) => /^[A-Za-z0-9_-]{22}$/.test(id);
 
 const text = (v: unknown, max: number): string | undefined => {

@@ -13,6 +13,7 @@ import { CURRENCY_COOKIE, priceLabel, visitorCurrency } from "@/lib/prices";
 import {
   blindSpots,
   DEMO_ID,
+  SERVER_SCAN_VERSION,
   expired,
   KEEP_DAYS,
   sortFindings,
@@ -37,6 +38,7 @@ export const metadata: Metadata = {
 
 type Row = {
   created_at: string;
+  version?: string;
   repo: string | null;
   files_scanned: number;
   checks_run: number;
@@ -87,16 +89,16 @@ async function load(id: string): Promise<Row | null> {
   if (!validResultId(id)) return null;
   const { data } = await createAdminClient()
     .from("quick_results")
-    .select("created_at, repo, files_scanned, checks_run, checks_total, counts, vendors, findings")
+    .select("created_at, version, repo, files_scanned, checks_run, checks_total, counts, vendors, findings")
     .eq("id", id)
     .maybeSingle<Row>();
   return data && !expired(data.created_at) ? data : null;
 }
 
 /** Free check vs Monitoring, row by row. */
-function Compare({ ran, total }: { ran: number; total: number }) {
+function Compare({ ran, total, server = false }: { ran: number; total: number; server?: boolean }) {
   const rows: [string, string, string][] = [
-    ["What's checked", "The code on your computer", "Your code, its Git history, your live site, and an AI review of your privacy policy and terms"],
+    ["What's checked", server ? "Your code, once" : "The code on your computer", "Your code, its Git history, your live site, and an AI review of your privacy policy and terms"],
     ["Checks", `${ran} of ${total}`, `All ${total}`],
     ["How often", "Once, when you remember to run it", "Every time your code changes, plus your live site every day"],
     ["New issues", "Found next time you run it, if you do", "An alert on your phone, Slack or Discord the same day"],
@@ -155,6 +157,7 @@ const Tick = () => (
 async function Results({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const data = await load(id);
+  const server = data?.version === SERVER_SCAN_VERSION;
   if (!data) return <Gone />;
 
   const findings = sortFindings(data.findings ?? []);
@@ -189,7 +192,7 @@ async function Results({ params }: { params: Promise<{ id: string }> }) {
         {n ? <>We found {issues} in {name}. Here&apos;s how to fix them.</> : <>No issues in {name}&apos;s code. Here&apos;s what&apos;s left to check.</>}
       </h1>
       <p className="max-w-3xl">
-        The free check read {data.files_scanned} files on your computer and ran {data.checks_run} of {data.checks_total} checks.
+        The free check read {data.files_scanned} files {server ? "from your repository" : "on your computer"} and ran {data.checks_run} of {data.checks_total} checks.
         {data.vendors.length ? <> Services found: {data.vendors.join(", ")}.</> : null}
       </p>
 
@@ -222,7 +225,7 @@ async function Results({ params }: { params: Promise<{ id: string }> }) {
               </div>
             </>
           ) : (
-            <p className="mt-5 border-t border-zinc-800 pt-4 text-zinc-300">Nothing to fix in the code on your computer.</p>
+            <p className="mt-5 border-t border-zinc-800 pt-4 text-zinc-300">Nothing to fix in your code.</p>
           )}
         </div>
 
@@ -311,7 +314,7 @@ async function Results({ params }: { params: Promise<{ id: string }> }) {
           <summary className="cursor-pointer text-sm text-zinc-400 underline underline-offset-4 hover:text-white">
             Compare the free check and Monitoring
           </summary>
-          <Compare ran={data.checks_run} total={data.checks_total} />
+          <Compare ran={data.checks_run} total={data.checks_total} server={server} />
         </details>
 
         <ol className="mt-6 grid gap-3 border-t border-red-900/50 pt-6 text-sm text-zinc-400 sm:grid-cols-3">
@@ -361,7 +364,7 @@ async function Results({ params }: { params: Promise<{ id: string }> }) {
                 quiet
                 steps={
                   <li>
-                    <span className="text-zinc-200">3.</span> Run npx breachflag again to see what&apos;s fixed.
+                    <span className="text-zinc-200">3.</span> {server ? "Run a free scan again from your dashboard" : "Run npx breachflag again"} to see what&apos;s fixed.
                   </li>
                 }
               />
@@ -387,7 +390,7 @@ async function Results({ params }: { params: Promise<{ id: string }> }) {
       <p className="mt-6 max-w-3xl text-sm text-zinc-500">
         {id === DEMO_ID
           ? "This is a demo using a sample app with made-up keys. Your page looks the same, with your own results."
-          : `Your code stayed on your computer. This page holds issue titles, file paths and short redacted snippets. Only people with this link can see it, and it's deleted after ${KEEP_DAYS} days.`}{" "}
+          : `${server ? "We deleted our copy of your code straight after the scan." : "Your code stayed on your computer."} This page holds issue titles, file paths and short redacted snippets. Only people with this link can see it, and it's deleted after ${KEEP_DAYS} days.`}{" "}
         Automated checks, not legal advice.
       </p>
     </>

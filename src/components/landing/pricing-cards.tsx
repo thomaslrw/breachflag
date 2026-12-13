@@ -60,7 +60,7 @@ export function PricingCards({ initial }: { initial: Currency }) {
       </div>
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <div className="glass flex flex-col rounded-2xl p-6 sm:p-8">
-          <h3 className="text-2xl font-semibold">Quick check</h3>
+          <h3 className="text-2xl font-semibold">Free scan</h3>
           <p className="mt-4 flex items-baseline gap-2">
             <span className="text-5xl font-semibold tracking-tight">Free</span>
           </p>

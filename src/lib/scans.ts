@@ -8,7 +8,7 @@ export const MERGE_WAIT_MINUTES = 10;
 // "Scan again" isn't limited. Keeps the cost of very busy repositories down.
 export const AUTO_SCANS_PER_DAY = 10;
 
-type Trigger = "manual" | "push" | "daily";
+type Trigger = "manual" | "push" | "daily" | "free";
 
 /**
  * Adds a scan to the queue for the scan server, or returns the one already

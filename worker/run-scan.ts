@@ -20,6 +20,7 @@ import { connectionsConfigured, decrypt } from "@/lib/crypto";
 import { aiProvider, runAiReview } from "@/ai/review";
 import { runEvidence } from "@/evidence";
 import { CATALOG, toCatalogIds } from "@/lib/catalog";
+import { newResultId, parseQuickResult, SERVER_SCAN_VERSION } from "@/lib/quick-results";
 import { verifySite } from "@/lib/site-verify";
 import { scanRepository, type ScanResult } from "@/scanner";
 import type { Finding } from "@/scanner/types";
@@ -111,6 +112,10 @@ export async function runScan(
     onCheck: (name, found) => progress.add(CHECK_LABELS[name] ?? `Running ${name} checks`, found ? `${found} found` : "Nothing found", found),
   });
   progress.add("Checking your packages against the public vulnerability database");
+  // A free scan (for people who can't run `npx breachflag` themselves, like
+  // Lovable and Base44 builders) stops here: the same code-only check, no AI,
+  // live tests, Git history or lookups, then a personal results page.
+  if (scan.summary?.trigger === "free") return finishFreeScan(db, scan, result, commit, progress);
   let findings: (Finding & { source: string })[] = result.findings.map((f) => ({ ...f, source: "code" }));
 
   // Keys removed from the code but still in Git history.
@@ -252,6 +257,86 @@ export async function runScan(
   if ((trigger === "push" || trigger === "daily") && changes.new.length + changes.worse.length > 0) {
     await notifyChanges(db, scan, changes).catch(() => 0);
   }
+}
+
+/**
+ * Saves a free scan two ways: as a normal check (so the dashboard and history
+ * stay accurate) and as a personal results page, the same one `npx breachflag`
+ * makes. The scan page then sends the user to that results page.
+ */
+async function finishFreeScan(
+  db: SupabaseClient,
+  scan: ScanRow,
+  result: ScanResult,
+  commit: { sha: string; branch: string },
+  progress: Progress,
+): Promise<void> {
+  const findings = result.findings.filter((f) => !f.noEvidence);
+  const quick = parseQuickResult({
+    version: SERVER_SCAN_VERSION,
+    repo: scan.target,
+    filesScanned: result.filesScanned,
+    checksRun: result.checksRun,
+    checksTotal: CATALOG.length,
+    vendors: result.vendors,
+    findings,
+  });
+  if (!quick) throw new Error("Free scan results didn't validate");
+  const id = newResultId();
+  const { error: quickError } = await db.from("quick_results").insert({
+    id,
+    version: quick.version,
+    repo: quick.repo,
+    files_scanned: quick.filesScanned,
+    checks_run: quick.checksRun,
+    checks_total: quick.checksTotal,
+    counts: quick.counts,
+    vendors: quick.vendors,
+    findings: quick.findings,
+  });
+  if (quickError) throw new Error(`Saving free results failed: ${quickError.message}`);
+
+  progress.add("Writing your report", `${findings.length} issue${findings.length === 1 ? "" : "s"} across ${result.checksRun} checks`);
+  await progress.settle();
+  if (findings.length > 0) {
+    const { error } = await db.from("findings").insert(
+      findings.map((f) => ({
+        scan_id: scan.id,
+        check_id: f.checkId,
+        severity: f.severity,
+        title: f.title,
+        detail: f.detail,
+        fix: f.fix,
+        evidence: { file: f.file ?? null, line: f.line ?? null, excerpt: f.evidence ?? null },
+        source: "code",
+      })),
+    );
+    if (error) throw new Error(`Saving findings failed: ${error.message}`);
+  }
+  const results = resolveResults({ profile: result.profile, ran: new Set(result.ran), liveOnly: new Set(), liveRan: false, findings });
+  const { error } = await db
+    .from("scans")
+    .update({
+      status: "done",
+      finished_at: new Date().toISOString(),
+      commit_sha: commit.sha,
+      summary: {
+        counts: quick.counts,
+        checksRun: result.checksRun,
+        results: encodeResults(results),
+        tally: tally(results),
+        profile: result.profile,
+        builders: result.builders,
+        trigger: "free",
+        quickResult: id,
+        newIssues: 0,
+        vendors: result.vendors,
+        filesScanned: result.filesScanned,
+        branch: commit.branch,
+      },
+    })
+    .eq("id", scan.id);
+  if (error) throw new Error(`Saving scan failed: ${error.message}`);
 }
 
 /** Unpacks a GitHub tarball into a temporary folder, runs fn on it, then deletes it. */
