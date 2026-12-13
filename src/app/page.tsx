@@ -66,12 +66,12 @@ const WHY_ONGOING = [
   },
 ];
 
-function GitHubButton() {
+function GitHubButton({ full = false }: { full?: boolean }) {
   return (
     <form action={scanMyApp}>
       <button
         type="submit"
-        className="inline-flex items-center gap-2.5 rounded-lg bg-zinc-900 px-5 py-3 text-base font-medium text-white hover:bg-zinc-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200 dark:focus-visible:ring-offset-zinc-950"
+        className={`${full ? "flex w-full justify-center py-3.5 text-lg" : "inline-flex"} items-center gap-2.5 rounded-lg bg-zinc-900 px-5 ${full ? "" : "py-3 text-base"} font-medium text-white hover:bg-zinc-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200 dark:focus-visible:ring-offset-zinc-950`}
       >
         <svg aria-hidden="true" viewBox="0 0 16 16" width="18" height="18" fill="currentColor">
           <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
@@ -136,7 +136,6 @@ const LIVE_OUTCOMES = [
   { title: "Catch what your code doesn't show", text: "Changed a rule in your Supabase or Firebase dashboard? Your code won't show it. Your daily test will." },
   { title: "Close it in one prompt", text: "Paste the fix into your AI builder. The next test proves it's locked down." },
 ];
-const OPTION_CARD = "rounded-xl border border-zinc-800 bg-zinc-950/60 p-4";
 
 // Questions that stop people signing up, answered before pricing.
 const FAQ = [
@@ -179,55 +178,56 @@ export default function Home() {
             <div className="min-w-0">
               <h1 className="text-[2rem] leading-[1.05] font-semibold tracking-tight text-white [text-box:trim-start_cap_alphabetic] min-[375px]:text-[2.15rem] min-[390px]:text-[2.2rem] min-[414px]:text-[2.35rem] min-[430px]:text-[2.45rem] sm:text-[3.2rem] md:text-6xl lg:text-[2.65rem] xl:text-[3.3rem]">
                 <span className="block">Security and</span>
-                <span className="block whitespace-nowrap">compliance scanning</span>
+                <span className="block whitespace-nowrap">
+                  compliance <span className="text-red-500">scanning</span>
+                </span>
                 <span className="block">for software.</span>
               </h1>
-              <p className="mt-3 max-w-[36rem] text-lg leading-snug text-zinc-400 sm:text-xl lg:text-lg xl:text-xl">
+              <p className="mt-3 max-w-[36rem] text-lg leading-snug text-zinc-300 sm:text-xl lg:text-lg xl:text-xl">
                 Uncover and fix vulnerabilities the moment they appear.
               </p>
-              <ol className="mt-9 max-w-[34rem] space-y-3 sm:mt-12">
-                <li className={OPTION_CARD}>
-                  <h2 className={OPTION_LABEL}>Free check</h2>
-                  <div className="mt-1">
-                    <QuickCheck />
-                  </div>
-                </li>
-                <li className={OPTION_CARD}>
-                  <h2 className={OPTION_LABEL}>Code on GitHub?</h2>
-                  <p className="mt-1 text-sm text-zinc-400">Connect your repo for the full scan.</p>
-                  <div className="mt-3">
-                    <GitHubButton />
-                  </div>
-                  <p className="mt-3 text-sm text-zinc-500">
-                    Full scan and Monitoring from{" "}
-                    <Suspense fallback="£4.99">
-                      <FromPrice />
-                    </Suspense>
-                    /month
-                  </p>
-                  <p className="mt-1 text-xs leading-relaxed text-zinc-500">
-                    Read-only, and we never change your code. By continuing you accept our{" "}
-                    <Link href="/terms" className="text-red-500 underline decoration-red-500 underline-offset-2 hover:text-red-400">
-                      Terms
-                    </Link>{" "}
-                    and confirm you&apos;ve read our{" "}
-                    <Link href="/privacy" className="text-red-500 underline decoration-red-500 underline-offset-2 hover:text-red-400">
-                      Privacy notice
-                    </Link>
-                    .
-                  </p>
-                </li>
-                <li className={OPTION_CARD}>
-                  <h2 className={OPTION_LABEL}>Built in Lovable or Base44?</h2>
-                  <p className="mt-1 text-sm text-zinc-400">Link your app to GitHub, then run the full scan.</p>
-                  <Link
-                    href="/login?guide=open"
-                    className="mt-3 inline-flex items-center rounded-lg border border-zinc-700 px-5 py-3 text-base font-medium text-zinc-100 hover:bg-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
-                  >
-                    Set up in 3 steps
+              <div className="scan-sweep mt-9 max-w-[34rem] rounded-2xl border border-red-600/70 bg-zinc-950/80 p-5 shadow-[0_0_48px_-14px_rgba(220,38,38,0.6)] sm:mt-12 sm:p-6">
+                <h2 className="text-xs font-semibold tracking-widest text-red-500 uppercase">Full scan</h2>
+                <p className="mt-1.5 text-base leading-snug text-zinc-200 sm:text-lg">
+                  Every check, live app tests and Monitoring on every change.
+                </p>
+                <div className="mt-4">
+                  <GitHubButton full />
+                </div>
+                <p className="mt-3 text-sm text-zinc-400">
+                  Built in Lovable or Base44?{" "}
+                  <Link href="/login?guide=open" className="font-medium text-zinc-100 underline decoration-red-600 decoration-2 underline-offset-4 hover:decoration-white">
+                    Set up in 3 steps &rarr;
                   </Link>
-                </li>
-              </ol>
+                </p>
+                <p className="mt-4 border-t border-white/10 pt-3 text-sm text-zinc-100">
+                  From{" "}
+                  <Suspense fallback="£4.99">
+                    <FromPrice />
+                  </Suspense>
+                  /month <span className="text-zinc-500">&middot; Read-only access</span>
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-zinc-500">
+                  By continuing you accept our{" "}
+                  <Link href="/terms" className="text-red-500 underline decoration-red-500 underline-offset-2 hover:text-red-400">
+                    Terms
+                  </Link>{" "}
+                  and confirm you&apos;ve read our{" "}
+                  <Link href="/privacy" className="text-red-500 underline decoration-red-500 underline-offset-2 hover:text-red-400">
+                    Privacy notice
+                  </Link>
+                  .
+                </p>
+              </div>
+              <div className="mt-7 max-w-[34rem]">
+                <div className="flex items-baseline justify-between gap-3">
+                  <h2 className={OPTION_LABEL}>Free check</h2>
+                  <span className="text-xs text-zinc-500">Instant, no sign-up</span>
+                </div>
+                <div className="mt-1">
+                  <QuickCheck />
+                </div>
+              </div>
             </div>
             <div className="min-w-0">
               <HeroScan />
