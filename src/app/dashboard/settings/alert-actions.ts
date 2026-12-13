@@ -63,7 +63,7 @@ export async function testChannel(formData: FormData) {
   if (!data) back("error");
   const err = await sendAlert(data as Channel, {
     title: "BreachFlag test alert",
-    lines: ["Alerts are working. You'll hear from us here when a scan finds something new or worse."],
+    lines: ["Alerts are working. You'll hear from us here when monitoring finds something new or worse."],
     url: `${process.env.SITE_URL ?? "https://breachflag.com"}/dashboard`,
   });
   await admin.from("notification_channels").update({ last_error: err }).eq("id", id);

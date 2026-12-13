@@ -16,8 +16,8 @@ type SiteSearchParams = Promise<{ repo?: string; status?: string }>;
 const STATUS: ToastMessages = {
   added: { text: "Saved. Now add the code below to your site to prove it's yours." },
   saved: { text: "Saved." },
-  removed: { text: "Live site removed. Scans will only check your code." },
-  verified: { text: "Verified. Your live site will be checked on every scan from now on." },
+  removed: { text: "Live site removed. Monitoring will only check your code." },
+  verified: { text: "Verified. Your live site is now part of your monitoring." },
   notfound: { text: "We couldn't find the code on your site yet. Check the file is published (not just saved in your builder) and try again in a minute.", bad: true },
   badurl: { text: "That doesn't look like a website address. Try something like myapp.lovable.app or www.myapp.com.", bad: true },
   unreachable: { text: "We couldn't reach that address. Check it's spelled correctly and the site is published.", bad: true },

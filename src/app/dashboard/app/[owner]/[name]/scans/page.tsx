@@ -6,7 +6,7 @@ import { appScans, timeAgo } from "@/lib/dashboard-data";
 import { loadApp, type AppParams } from "../load";
 import { PageHeader, ScanButton } from "../ui";
 
-export const metadata: Metadata = { title: "Scans | BreachFlag" };
+export const metadata: Metadata = { title: "History | BreachFlag" };
 
 const TRIGGER: Record<string, string> = {
   manual: "You started it",
@@ -30,8 +30,8 @@ async function Scans({ params }: { params: AppParams }) {
   return (
     <section>
       {busy && <AutoRefresh every={4000} />}
-      <PageHeader title="Scans" sub={`Every scan of ${repo.split("/")[1]}, newest first`}>
-        {!busy && <ScanButton repo={repo} installationId={app.installationId} label="Scan now" />}
+      <PageHeader title="History" sub={`Every check of ${repo.split("/")[1]}, newest first`}>
+        {!busy && <ScanButton repo={repo} installationId={app.installationId} label="Check now" />}
       </PageHeader>
 
       {scans.length === 0 ? (
@@ -64,7 +64,7 @@ async function Scans({ params }: { params: AppParams }) {
                     ) : s.status === "failed" ? (
                       <span className="text-red-400">Didn&apos;t finish</span>
                     ) : (
-                      <span className="text-zinc-300">{s.status === "queued" ? "Waiting to start…" : "Scanning…"}</span>
+                      <span className="text-zinc-300">{s.status === "queued" ? "Waiting to start…" : "Checking…"}</span>
                     )}
                   </span>
                   <span className="text-xs text-zinc-500">{s.finished_at ? timeAgo(s.finished_at) : ""}</span>

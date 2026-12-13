@@ -357,7 +357,7 @@ export function addedAppEmail(o: { repo: string; bundle: Bundle; appsAfter: numb
     text: [
       `You've added ${name} to your BreachFlag Monitoring.`,
       "",
-      `What you get: full scans of ${name}, automatic scans when your code changes, daily checks and alerts.`,
+      `What you get: full Monitoring of ${name}, checks every time your code changes, daily checks and alerts.`,
       `Price: ${money(extra)} ${per} for this app, on the same subscription as your other apps. You've been charged for the rest of the current billing period today.`,
       `Your subscription is now ${money(total)} ${per} for ${o.appsAfter} apps, renewing automatically until you cancel.`,
       "",

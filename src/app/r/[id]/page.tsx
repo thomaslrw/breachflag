@@ -264,7 +264,7 @@ async function Results({ params }: { params: Promise<{ id: string }> }) {
 
         <div className="mt-6 grid gap-6 md:grid-cols-2">
           <div>
-            <h3 className="font-semibold text-zinc-100">Your first full scan (usually a few minutes)</h3>
+            <h3 className="font-semibold text-zinc-100">Your first full check (usually a few minutes)</h3>
             <ul className="mt-3 space-y-2 text-zinc-300">
               <li className="flex gap-2">
                 <Tick />
@@ -323,7 +323,7 @@ async function Results({ params }: { params: Promise<{ id: string }> }) {
             <span className="text-zinc-100">2. Pay with Stripe.</span> Cancel any time from your dashboard.
           </li>
           <li>
-            <span className="text-zinc-100">3. Your full scan starts</span> straight away, then Monitoring takes over.
+            <span className="text-zinc-100">3. Your first full check starts</span> straight away, then Monitoring takes over.
           </li>
         </ol>
 

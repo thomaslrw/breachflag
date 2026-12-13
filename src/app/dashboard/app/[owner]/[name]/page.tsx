@@ -63,23 +63,23 @@ async function Overview({ params }: { params: AppParams }) {
   return (
     <section>
       {running && <AutoRefresh every={4000} />}
-      <Toast param="billing" messages={{ added: { text: "Added to Monitoring. It's on your bill at the extra-app price, and scans automatically from now on." } }} />
+      <Toast param="billing" messages={{ added: { text: "Added to Monitoring. It's on your bill at the extra-app price, and is monitored automatically from now on." } }} />
       <PageHeader
         title={name}
         sub={
           <>
             {owner}
             {app.repo.private ? ", private" : ", public"}
-            {latest?.finished_at ? `. Last scanned ${timeAgo(latest.finished_at)}` : ""}
+            {latest?.finished_at ? `. Last checked ${timeAgo(latest.finished_at)}` : ""}
           </>
         }
       >
         {running ? (
           <Link href={`/dashboard/scans/${running.id}`} className={PRIMARY}>
-            {running.status === "queued" ? "Starting…" : "Scanning: view progress"}
+            {running.status === "queued" ? "Starting…" : "Checking: view progress"}
           </Link>
         ) : (
-          <ScanButton repo={repo} installationId={app.installationId} label={latest ? "Scan again" : "Scan now"} primary={!latest} />
+          <ScanButton repo={repo} installationId={app.installationId} label={latest ? "Check again" : "Check now"} primary={!latest} />
         )}
         {latest && (
           <Link href={`/dashboard/scans/${latest.id}`} className={latest && !running ? PRIMARY : SECONDARY}>
@@ -101,12 +101,12 @@ async function Overview({ params }: { params: AppParams }) {
             <span className="font-medium text-zinc-100">No open issues</span>
           )
         ) : (
-          <span className="font-medium text-zinc-100">{running ? "First scan running" : "Not scanned yet"}</span>
+          <span className="font-medium text-zinc-100">{running ? "First check running" : "Not checked yet"}</span>
         )}
         {latest?.finished_at && (
           <>
             <span aria-hidden="true" className="text-zinc-700">·</span>
-            <span className="text-zinc-400">Scanned {timeAgo(latest.finished_at)}</span>
+            <span className="text-zinc-400">Checked {timeAgo(latest.finished_at)}</span>
           </>
         )}
         <span aria-hidden="true" className="text-zinc-700">·</span>
@@ -129,9 +129,9 @@ async function Overview({ params }: { params: AppParams }) {
 
       {!latest ? (
         <div className="mt-8 rounded-xl p-6 glass">
-          <p className="text-lg font-medium">{running ? "Your first scan is running." : "Not scanned yet."}</p>
+          <p className="text-lg font-medium">{running ? "Your first check is running." : "Not checked yet."}</p>
           <p className="mt-1 text-sm text-zinc-400">
-            A full scan checks your code, Git history{site ? ", live site" : ""} and more against every compliance and security check.
+            Monitoring checks your code, Git history{site ? ", live site" : ""} and more against every compliance and security check.
           </p>
         </div>
       ) : (
@@ -140,7 +140,7 @@ async function Overview({ params }: { params: AppParams }) {
             <Stat label="Open issues" value={open.length} tone={counts.high ? "bad" : open.length ? "warn" : "good"}>
               <span className="text-red-500">{counts.high} high</span> · {counts.med} medium · {counts.low} low
             </Stat>
-            <Stat label="New since last scan" value={newSince} tone={newSince ? "bad" : "good"} />
+            <Stat label="New since last check" value={newSince} tone={newSince ? "bad" : "good"} />
             <Stat label="Marked fixed" value={fixed} tone="good" />
             <Stat label="Not relevant" value={dismissed} />
           </dl>
@@ -149,7 +149,7 @@ async function Overview({ params }: { params: AppParams }) {
             <FixPanel
               count={open.length}
               prompt={buildFixPrompt({ repo, branch: latest.summary?.branch, siteUrl: latest.summary?.live?.url, findings: open })}
-              scanAgain={running ? undefined : <ScanButton repo={repo} installationId={app.installationId} label="Scan again" />}
+              scanAgain={running ? undefined : <ScanButton repo={repo} installationId={app.installationId} label="Check again" />}
             />
           )}
 
@@ -244,10 +244,10 @@ function Activity({
           href: `/dashboard/scans/${s.id}`,
           text:
             s.status === "failed" ? (
-              <>Scan didn&rsquo;t finish ({TRIGGER_LABEL[s.summary?.trigger ?? "manual"] ?? "scan"})</>
+              <>Check didn&rsquo;t finish ({TRIGGER_LABEL[s.summary?.trigger ?? "manual"] ?? "check"})</>
             ) : (
               <>
-                Scanned ({TRIGGER_LABEL[s.summary?.trigger ?? "manual"] ?? "scan"}): {n} issue{n === 1 ? "" : "s"}
+                Checked ({TRIGGER_LABEL[s.summary?.trigger ?? "manual"] ?? "check"}): {n} issue{n === 1 ? "" : "s"}
                 {fresh > 0 && <span className="text-red-500">, {fresh} new</span>}
                 {gone > 0 && <span className="text-zinc-300">, {gone} fixed</span>}
               </>
@@ -304,10 +304,10 @@ function Trend({ scans }: { scans: ScanRow[] }) {
   return (
     <div className="mt-8 rounded-xl p-5 glass">
       <div className="flex items-baseline justify-between">
-        <h2 className="text-sm font-medium text-zinc-200">Issues found per scan</h2>
+        <h2 className="text-sm font-medium text-zinc-200">Issues found per check</h2>
         <span className="text-xs text-zinc-500">Last {points.length} scans</span>
       </div>
-      <ol className="mt-4 flex h-28 items-end gap-2" aria-label="Issues found per scan, oldest first">
+      <ol className="mt-4 flex h-28 items-end gap-2" aria-label="Issues found per check, oldest first">
         {points.map((p) => (
           <li key={p.id} className="flex h-full flex-1 flex-col justify-end">
             <Link
@@ -390,7 +390,7 @@ function Setup({
 }) {
   const steps = [
     { done: true, label: "Connect GitHub" },
-    { done: scanned, label: "Run your first full scan" },
+    { done: scanned, label: "Run your first full check" },
     {
       done: Boolean(site?.verified_at),
       label: site ? "Verify your live site" : "Add your live site",

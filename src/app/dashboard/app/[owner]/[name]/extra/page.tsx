@@ -70,7 +70,7 @@ async function ExtraChecks({ params }: { params: AppParams }) {
         <>Enter your live site address, for example {code("myapp.lovable.app")}.</>,
         <>Copy the verification prompt into Lovable, Base44 or your AI builder (or add the tag yourself), then publish.</>,
         <>Tick the box to confirm you own the site and authorise the tests.</>,
-        <>Press &ldquo;I&apos;ve published it, check now&rdquo;. From then on it&apos;s tested on every scan.</>,
+        <>Press &ldquo;I&apos;ve published it, check now&rdquo;. From then on it&apos;s tested every time we check your app.</>,
       ],
       state: site?.verified_at ? "on" : site ? "problem" : "off",
       stateNote: site?.verified_at ? `Testing ${site.url}` : site ? "Added but not verified yet" : undefined,
@@ -128,7 +128,7 @@ async function ExtraChecks({ params }: { params: AppParams }) {
       steps: [
         <>Create two test accounts on your app.</>,
         <>Enter their logins here and authorise the tests.</>,
-        <>BreachFlag tests one against the other on every scan, using only those test accounts.</>,
+        <>BreachFlag tests one against the other every time it checks your app, using only those test accounts.</>,
       ],
       state: "soon",
     },
@@ -139,7 +139,7 @@ async function ExtraChecks({ params }: { params: AppParams }) {
 
   return (
     <div>
-      <PageHeader title="Extra checks" sub={`${on} of ${available} set up. Each takes a few minutes and makes your scans go deeper.`} />
+      <PageHeader title="Extra checks" sub={`${on} of ${available} set up. Each takes a few minutes and makes your monitoring go deeper.`} />
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
         {extras.map((e) => (
           <section key={e.id} id={e.id} className={`min-w-0 scroll-mt-8 rounded-xl p-5 glass ${e.state === "soon" ? "opacity-70" : ""}`}>

@@ -17,7 +17,7 @@ export const metadata: Metadata = { title: "Choose a plan | BreachFlag" };
 type BuySearchParams = Promise<{ repo?: string; cancelled?: string; error?: string; currency?: string }>;
 
 const FEATURES = [
-  `All ${COMPLIANCE.length} compliance and ${SECURITY_CHECKS.length} security checks, starting with a full scan straight away`,
+  `All ${COMPLIANCE.length} compliance and ${SECURITY_CHECKS.length} security checks, starting with a full check straight away`,
   "Your code, Git history, live site and an AI review of your privacy policy and terms",
   "Checked every day, and every time your code changes",
   "One prompt your AI builder can use to fix every issue",
@@ -62,7 +62,7 @@ async function Plans({ searchParams }: { searchParams: BuySearchParams }) {
     <section className="mt-8">
       <h1 className="text-3xl font-semibold tracking-tight">{bundle ? `Add ${name} to Monitoring` : `Start Monitoring for ${name}`}</h1>
       <p className="mt-2 text-zinc-400">
-        Monitoring runs the full scan on {name} now, then keeps checking it every day and every time your code changes,
+        Monitoring checks {name} in full now, then keeps checking it every day and every time your code changes,
         and tells you the moment something new turns up. Prices include VAT where it applies.
       </p>
       {cancelled && <p className="mt-6 rounded-lg bg-zinc-900 p-3 text-sm text-zinc-300">Payment cancelled. You haven&apos;t been charged.</p>}
@@ -152,7 +152,7 @@ async function Plans({ searchParams }: { searchParams: BuySearchParams }) {
                   {priceLabel(plan, currency)} <span className="text-sm font-normal">{PLANS[plan].per}</span>
                 </span>
                 <span className={`block text-sm ${plan === "monthly" ? "text-zinc-600" : "text-zinc-400"}`}>
-                  {plan === "monthly" ? "Start monthly and scan now" : "Pay yearly, about 2 months free"}
+                  {plan === "monthly" ? "Start monthly and begin monitoring" : "Pay yearly, about 2 months free"}
                 </span>
                 <span className={`mt-1 block text-xs ${plan === "monthly" ? "text-zinc-600" : "text-zinc-500"}`}>
                   Extra apps {priceLabel(plan, currency, "extra")} {PLANS[plan].per} each

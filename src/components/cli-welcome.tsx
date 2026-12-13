@@ -44,7 +44,7 @@ export function CliWelcome() {
         {ran !== null && total !== null && total > ran ? (
           <>It ran {ran} of {total} checks. The other {total - ran} need your live site, your Git history and an AI review.</>
         ) : (
-          <>The full scan adds your live site, your Git history and an AI review.</>
+          <>Monitoring adds your live site, your Git history and an AI review, and keeps checking every change.</>
         )}
       </p>
       <form action={scanMyApp} className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -53,10 +53,10 @@ export function CliWelcome() {
           type="submit"
           className="rounded-lg bg-white px-4 py-2.5 font-medium text-zinc-900 hover:bg-zinc-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
         >
-          {repo ? `Run the full scan on ${repo}` : "Run the full scan"}
+          {repo ? `Start monitoring ${repo}` : "Start monitoring"}
         </button>
         <span className="text-sm text-zinc-400">
-          Sign in with GitHub and start Monitoring, and the full scan begins straight away.{" "}
+          Sign in with GitHub and start Monitoring, and your first full check begins straight away.{" "}
           <a href="#pricing" className="underline underline-offset-4 hover:text-white">See pricing</a>
         </span>
       </form>

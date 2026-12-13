@@ -6,7 +6,7 @@ type SuccessSearchParams = Promise<{ session_id?: string }>;
 
 export default function SuccessPage({ searchParams }: { searchParams: SuccessSearchParams }) {
   return (
-    <Suspense fallback={<p className="text-zinc-300">Payment received. Starting your scan…</p>}>
+    <Suspense fallback={<p className="text-zinc-300">Payment received. Starting your first check…</p>}>
       <Finish searchParams={searchParams} />
     </Suspense>
   );

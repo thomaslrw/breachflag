@@ -83,7 +83,7 @@ function Group({ title, empty, items, latest }: { title: string; empty: string; 
               <RuleChange key={item.slug} item={item}>
                 <div className="mt-4 rounded-lg border border-zinc-800 px-3 py-2 text-sm">
                   {latest.size === 0 ? (
-                    <span className="text-zinc-500">Scan an app to see if this affects it.</span>
+                    <span className="text-zinc-500">Check an app to see if this affects it.</span>
                   ) : hits.length ? (
                     <span>
                       <span className="font-medium text-red-400">Affects your software: </span>

@@ -13,7 +13,7 @@ export function ScanCta({ className = "mt-8 max-w-3xl" }: { className?: string }
       <p className="mt-3 text-sm text-zinc-400">
         Or{" "}
         <Link href="/" className="text-zinc-200 underline underline-offset-4 hover:text-white">
-          run the full scan
+          start monitoring
         </Link>{" "}
         with GitHub to check your Git history and live site too. Read-only, and it never changes your code.
       </p>

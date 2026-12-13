@@ -17,7 +17,7 @@ export function ScanButton({ repo, installationId, label, primary }: { repo: str
     <form action={startScan}>
       <input type="hidden" name="installation_id" value={installationId} />
       <input type="hidden" name="repo" value={repo} />
-      <SubmitButton pending="Starting scan…" className={primary ? PRIMARY : SECONDARY}>
+      <SubmitButton pending="Starting check…" className={primary ? PRIMARY : SECONDARY}>
         {label}
       </SubmitButton>
     </form>

@@ -42,11 +42,11 @@ const STEPS = [
   },
   {
     title: "We run every check",
-    text: "BreachFlag reads your code and its history, visits your live site, and checks public records. You watch each step as it happens.",
+    text: "BreachFlag reads your code and its history, visits your live site and checks public records. Then it keeps watching every change.",
   },
   {
     title: "Fix it with your AI",
-    text: "Each issue says why it matters and how to fix it. Copy one prompt into Claude, Cursor, Lovable or Bolt and it makes the changes. Scan again to confirm.",
+    text: "Each issue says why it matters and how to fix it. Copy one prompt into Claude, Cursor, Lovable or Bolt and it makes the changes. Your next check confirms it's fixed.",
   },
 ];
 
@@ -85,7 +85,7 @@ function GitHubButton({ full = false, label = "Connect my GitHub" }: { full?: bo
 const MCP_STEPS = [
   { title: "Add the BreachFlag MCP", text: "Paste the setup below into Claude Code, Cursor or any agent that supports MCP. No key needed." },
   { title: "Ask for a free quick check", text: "Ask your agent to check your project. It runs the free quick check on the code on your computer." },
-  { title: "Add your key for full results", text: "With Monitoring, your agent can read your full scan results from your GitHub-connected scans, get fix prompts and check code before you merge. It only changes code when you ask." },
+  { title: "Add your key for full results", text: "With Monitoring, your agent can read your full Monitoring results, get fix prompts and check code before you merge. It only changes code when you ask." },
 ];
 
 const H2 = "text-3xl leading-tight font-semibold tracking-tight sm:text-4xl";
@@ -93,9 +93,9 @@ const OPTION_LABEL = "text-base font-semibold text-zinc-900 dark:text-zinc-100";
 // Everything BreachFlag does, for the overview under the hero.
 const CAPABILITIES = [
   {
-    group: "Scans your code",
+    group: "Checks your code",
     items: [
-      { title: `${CATALOG.length} checks`, text: `${PILLARS[0].count} compliance rules and ${PILLARS[1].count} security checks on every scan.` },
+      { title: `${CATALOG.length} checks`, text: `${PILLARS[0].count} compliance rules and ${PILLARS[1].count} security checks, every time.` },
       { title: "Leaked keys", text: "Keys in your code, and old ones still sitting in your Git history." },
       { title: "Risky packages", text: "Every package checked against the public vulnerability database." },
       { title: "AI policy review", text: "Your privacy policy and terms read against what your app really does." },
@@ -124,7 +124,7 @@ const CAPABILITIES = [
     items: [
       { title: "One fix prompt", text: "Paste it into Claude, Cursor, Lovable or Bolt and it makes the changes." },
       { title: "Inside your coding agent", text: "Your agent reads results and checks code before you merge." },
-      { title: "Proof it's fixed", text: "Scan again to confirm, with a record of what changed." },
+      { title: "Proof it's fixed", text: "Every check confirms what's fixed, with a record of what changed." },
       { title: "Read-only", text: "We never change your code, database or settings." },
     ],
   },
@@ -153,7 +153,7 @@ const FAQ = [
   },
   {
     q: "I built my app in Lovable or Base44. Can I use it?",
-    a: "Yes. Both can link your app to GitHub in a couple of minutes, then BreachFlag scans it like any other repository. We walk you through it when you sign in.",
+    a: "Yes. Both can link your app to GitHub in a couple of minutes, then BreachFlag monitors it like any other repository. We walk you through it when you sign in.",
   },
   {
     q: "Can I cancel any time?",
@@ -278,7 +278,7 @@ export default function Home() {
                 ))}
               </ul>
             </div>
-            <figure className="scan-sweep glass rounded-2xl p-4 sm:p-6" aria-label="Example live test result">
+            <figure className="glass rounded-2xl p-4 sm:p-6" aria-label="Example live test result">
               <figcaption className="flex items-center justify-between gap-3 text-xs text-zinc-500">
                 <span>Live test, logged out</span>
                 <span>Example</span>
@@ -315,7 +315,7 @@ export default function Home() {
         <div className={`${CONTAINER} py-12 sm:py-24`}>
           <h2 className={`max-w-2xl ${H2}`}>{CATALOG.length}-point checks</h2>
           <p className="mt-3 max-w-2xl text-base leading-relaxed text-zinc-600 sm:mt-4 sm:text-lg dark:text-zinc-400">
-            Every scan runs every check that applies to your app, and each one
+            Monitoring runs every check that applies to your app, and each one
             ends with a clear result and the reason.
           </p>
           <div className="mt-8 grid gap-4 sm:mt-12 sm:gap-6 lg:grid-cols-2">

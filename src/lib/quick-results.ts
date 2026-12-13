@@ -146,7 +146,7 @@ export function blindSpots(findings: { checkId: string }[], vendors: string[]): 
     out.push({ lead: "Your checkout.", text: "Your refund and cancellation pages are on your live site, which the free check can't open." });
   if (!has("KEY-"))
     out.push({ lead: "Your Git history.", text: "Keys and passwords deleted from your code can still be in its history. The free check doesn't look there." });
-  out.push({ lead: "Your privacy policy and terms.", text: "They were never read. The full scan has an AI check them against what your app really does." });
+  out.push({ lead: "Your privacy policy and terms.", text: "They were never read. Monitoring has an AI check them against what your app really does." });
   out.push({ lead: "Your live site.", text: "Security headers, your certificate and exposed files can only be checked from the outside." });
   // One line per lead, first wins.
   const seen = new Set<string>();

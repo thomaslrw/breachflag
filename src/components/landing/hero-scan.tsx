@@ -113,11 +113,11 @@ export function HeroScan() {
         </span>
         <span className="flex items-center gap-2 text-[13px] text-zinc-500 tabular-nums">
           {done ? (
-            "Scanned just now"
+            "Checked just now"
           ) : (
             <>
               <Spinner />
-              Scanning {Math.round(progress * 100)}%
+              Checking {Math.round(progress * 100)}%
             </>
           )}
         </span>
@@ -260,7 +260,7 @@ export function HeroScan() {
       </dl>
       <p className="flex items-center justify-between gap-3 border-t border-white/10 px-5 py-2 text-[11px] text-zinc-600">
         <span className="transition-opacity duration-500" style={{ opacity: done ? 1 : 0 }}>
-          Monitoring: next scan on your next push
+          Monitoring: next check on your next push
         </span>
         <span>Example report</span>
       </p>

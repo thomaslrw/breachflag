@@ -12,7 +12,7 @@ type Props = { apps: string[]; login: string | null; signOut: () => void; monito
 const APP_PAGES = [
   { page: "", label: "Overview" },
   { page: "issues", label: "Issues" },
-  { page: "scans", label: "Scans" },
+  { page: "scans", label: "History" },
 ];
 
 function useCurrentApp(apps: string[]): string | null {

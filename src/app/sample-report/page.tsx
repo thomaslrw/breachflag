@@ -66,7 +66,7 @@ export default function SampleReportPage() {
       <ReportFindings findings={findings} />
 
       <p className="max-w-3xl text-sm text-zinc-500">
-        This sample is the free code check. The full scan also checks your Git history, visits your live site like a
+        This sample is the free scan. Monitoring also checks your Git history, visits your live site like a
         real visitor, reviews your privacy policy and terms, and can watch your app every day.
       </p>
       <ScanCta />

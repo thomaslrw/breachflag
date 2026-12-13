@@ -75,7 +75,7 @@ export const TOPIC_GUIDES: TopicGuide[] = [
     description: "Check whether your trackers wait for consent, your banner has a fair Reject button and Reject actually works. UK and EU rules explained.",
     intro: [
       "AI tools add analytics and pixels in seconds, but rarely wire them to a consent banner. In the UK and EU, non-essential cookies and similar tracking need consent first, and refusing has to be as easy as accepting.",
-      "BreachFlag's full scan visits your live site like a real visitor, records what loads before and after you click, and flags these issues.",
+      "BreachFlag's Monitoring visits your live site like a real visitor, records what loads before and after you click, and flags these issues.",
     ],
     sections: [
       { heading: "Before consent", body: "Nothing non-essential should run until the visitor chooses.", checks: ["CKS-01", "CKS-02"] },
@@ -89,7 +89,7 @@ export const TOPIC_GUIDES: TopicGuide[] = [
     description: "Find API keys exposed in your front-end code, public env variables, .env files and Git history, and learn how to rotate them safely.",
     intro: [
       "Leaked keys are the fastest way for an AI-built app to cost you money. Bots scan public repositories and live sites constantly, and a working OpenAI or Stripe key can be abused within hours.",
-      "Run npx breachflag in your app's folder to check your code for free, or run a full scan to check your Git history and live site too.",
+      "Run npx breachflag in your app's folder to check your code for free, or start Monitoring to check your Git history and live site too.",
     ],
     sections: [
       { heading: "In your code", body: "Where keys most often end up by mistake.", checks: ["KEY-01", "KEY-04", "KEY-07", "KEY-06"] },

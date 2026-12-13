@@ -57,7 +57,7 @@ export function PushToggle() {
   return (
     <div className="rounded-lg p-4 glass">
       <p className="font-medium">This device</p>
-      <p className="mt-1 text-sm text-zinc-400">Get a notification on this computer or phone when a scan finds something new.</p>
+      <p className="mt-1 text-sm text-zinc-400">Get a notification on this computer or phone when monitoring finds something new.</p>
       {state === "on" ? (
         <p className="mt-3 text-sm text-zinc-200">Notifications are on for this device.</p>
       ) : state === "off" ? (

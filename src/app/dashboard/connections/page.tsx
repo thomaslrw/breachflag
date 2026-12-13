@@ -13,8 +13,8 @@ export const metadata: Metadata = { title: "Read-only connections | BreachFlag" 
 type Params = Promise<{ repo?: string; done?: string }>;
 
 const MESSAGES: ToastMessages = {
-  "added-supabase": { text: "Supabase connected. It's checked on your next scan." },
-  "added-stripe": { text: "Stripe connected. It's checked on your next scan." },
+  "added-supabase": { text: "Supabase connected. It's included from your next check." },
+  "added-stripe": { text: "Stripe connected. It's included from your next check." },
   removed: { text: "Connection removed and its key deleted." },
   "supabase-full": { text: "That's a full-access Supabase token. Create a scoped token with Read permissions only (it starts sbp_fc).", bad: true },
   "supabase-bad": { text: "Check the project ref (20 lowercase letters, from your project URL) and the token (starts sbp_fc).", bad: true },
@@ -142,7 +142,7 @@ function Status({ repo, p, c }: { repo: string; p: string; c?: ConnRow }) {
         </span>
         Connected{ref ? ` to ${ref}` : ""}.{" "}
         <span className={c.last_error ? "text-red-400" : "text-zinc-400"}>
-          {c.last_error ?? (c.last_checked_at ? `Last checked ${new Date(c.last_checked_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}` : "Checked on your next scan")}
+          {c.last_error ?? (c.last_checked_at ? `Last checked ${new Date(c.last_checked_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}` : "Included from your next check")}
         </span>
       </span>
       <form action={removeConnection}>

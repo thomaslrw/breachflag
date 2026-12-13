@@ -298,7 +298,7 @@ async function Settings({ searchParams }: { searchParams: SettingsSearchParams }
         <Toast param="billing" messages={BILLING_MESSAGES} />
         {!billingOn() && !test ? (
           <p className="mt-3 text-sm text-zinc-400">
-            Billing is off. Every connected app gets full scans, daily checks and alerts.
+            Billing is off. Every connected app gets full Monitoring: checks on every change, daily checks and alerts.
           </p>
         ) : owner && !test ? (
           <p className="mt-3 text-sm text-zinc-400">

@@ -16,7 +16,7 @@ import { createClient } from "@/lib/supabase/server";
 import { appPath } from "@/lib/dashboard-data";
 import { startScan, toggleResolved } from "../../actions";
 
-export const metadata: Metadata = { title: "Scan report | BreachFlag" };
+export const metadata: Metadata = { title: "Check report | BreachFlag" };
 
 type Severity = "high" | "med" | "low";
 
@@ -94,13 +94,13 @@ export default function ScanPage({
   );
 }
 
-function ScanAgain({ scan, label = "Scan again" }: { scan: Scan; label?: string }) {
+function ScanAgain({ scan, label = "Check again" }: { scan: Scan; label?: string }) {
   if (!scan.installation_id) return null;
   return (
     <form action={startScan}>
       <input type="hidden" name="installation_id" value={scan.installation_id} />
       <input type="hidden" name="repo" value={scan.target} />
-      <SubmitButton pending="Starting scan…" className={`${BUTTON} border border-zinc-700 text-zinc-200 hover:bg-zinc-900`}>
+      <SubmitButton pending="Starting check…" className={`${BUTTON} border border-zinc-700 text-zinc-200 hover:bg-zinc-900`}>
         {label}
       </SubmitButton>
     </form>
@@ -153,7 +153,7 @@ async function Report({ params, searchParams }: { params: Promise<{ id: string }
           </div>
         </div>
         <p className="mt-4 text-sm text-zinc-500">
-          A full scan usually takes one to four minutes. You can leave this page;
+          A full check usually takes one to four minutes. You can leave this page;
           the report will be on your dashboard when it&apos;s ready.
         </p>
       </section>
@@ -221,7 +221,7 @@ async function Report({ params, searchParams }: { params: Promise<{ id: string }
           <p className="mt-1 text-sm text-zinc-500">
             {scan.target}, {scan.summary?.branch ?? "default branch"}
             {scan.commit_sha ? ` at ${scan.commit_sha.slice(0, 7)}` : ""}
-            {scannedAt ? `. Scanned ${scannedAt}` : ""}
+            {scannedAt ? `. Checked ${scannedAt}` : ""}
           </p>
         </div>
         <ScanAgain scan={scan} />
@@ -379,7 +379,7 @@ function ScopeNote({ scan }: { scan: Scan }) {
       {scan.summary?.ai?.limited && (
         <p className="rounded-lg bg-zinc-900 p-3 text-zinc-300">
           Every rule-based check ran on your latest code. The AI review is from earlier today, because
-          Scan again can start up to 5 fresh AI reviews in 24 hours. Fresh reviews are available again within a day.
+          Check again can start up to 5 fresh AI reviews in 24 hours. Fresh reviews are available again within a day.
         </p>
       )}
       {!live && (

@@ -32,14 +32,14 @@ type ScanRow = {
 };
 
 const MESSAGES: Record<string, { tone: "good" | "bad"; text: string }> = {
-  connected: { tone: "good", text: "GitHub connected. Pick an app below to scan it." },
+  connected: { tone: "good", text: "GitHub connected. Pick an app below to start monitoring it." },
   updated: { tone: "good", text: "Repository access updated." },
   expired: { tone: "bad", text: "That connection took too long or was started elsewhere. Please connect GitHub again." },
   mismatch: { tone: "bad", text: "BreachFlag was installed on a different GitHub account from the one you signed in with. Sign in with that account, or install it on yours." },
   organisation: { tone: "bad", text: "Organisation accounts aren't supported yet. Please install BreachFlag on your personal GitHub account." },
   taken: { tone: "bad", text: "That GitHub account is already connected to another BreachFlag login." },
   error: { tone: "bad", text: "Something went wrong connecting GitHub. Please try again." },
-  scanerror: { tone: "bad", text: "We couldn't start that scan. Check the repository is still shared with BreachFlag and try again." },
+  scanerror: { tone: "bad", text: "We couldn't start that check. Check the repository is still shared with BreachFlag and try again." },
 };
 
 const BUILDER_GUIDES = [
@@ -287,7 +287,7 @@ const totalOf = (c?: { high: number; med: number; low: number }) => (c ? c.high 
 
 /** Issues found across an app's recent scans, as a small line. */
 function Sparkline({ values }: { values: number[] }) {
-  if (values.length < 2) return <span className="text-xs text-zinc-600">Not enough scans</span>;
+  if (values.length < 2) return <span className="text-xs text-zinc-600">Not enough checks</span>;
   const max = Math.max(1, ...values);
   const w = 72;
   const h = 20;
@@ -353,7 +353,7 @@ function AppTable({
             <th scope="col" className="px-4 py-2.5 text-right font-normal">Medium</th>
             <th scope="col" className="px-4 py-2.5 text-right font-normal">Low</th>
             <th scope="col" className="px-4 py-2.5 text-left font-normal">Trend</th>
-            {head("scanned", "Last scan")}
+            {head("scanned", "Last checked")}
           </tr>
         </thead>
         <tbody className="divide-y divide-zinc-900">
@@ -393,7 +393,7 @@ function AppTable({
                   ) : lastDone?.finished_at ? (
                     timeAgo(lastDone.finished_at)
                   ) : (
-                    "Not scanned yet"
+                    "Not checked yet"
                   )}
                 </td>
               </tr>
@@ -446,20 +446,20 @@ function AppCard({
 
       <div className="mt-5 flex-1">
         {!scan ? (
-          <p className="text-sm text-zinc-400">Not scanned yet.</p>
+          <p className="text-sm text-zinc-400">Not checked yet.</p>
         ) : busy ? (
           <p className="text-sm text-zinc-300" aria-live="polite">
-            {scan.status === "queued" ? "Waiting to start…" : "Scanning…"}
+            {scan.status === "queued" ? "Waiting to start…" : "Checking…"}
           </p>
         ) : scan.status === "failed" ? (
-          <p className="text-sm text-red-400">Last scan didn&apos;t finish.</p>
+          <p className="text-sm text-red-400">Last check didn&apos;t finish.</p>
         ) : counts ? (
           <>
             <p className="text-sm text-zinc-300">
               {total === 0 ? "No issues found by our checks" : `${total} issue${total === 1 ? "" : "s"} found`}
               {scan.summary?.newIssues ? (
                 <span className="ml-2 rounded-full bg-red-950 px-2 py-0.5 text-xs text-red-200">
-                  {scan.summary.newIssues} new since last scan
+                  {scan.summary.newIssues} new since last check
                 </span>
               ) : null}
             </p>
@@ -481,7 +481,7 @@ function AppCard({
         ) : null}
         {scan?.finished_at && !busy && (
           <p className="mt-2 text-xs text-zinc-500">
-            Scanned {timeAgo(scan.finished_at)}
+            Checked {timeAgo(scan.finished_at)}
             {scan.summary?.trigger === "push" ? " after your latest code change" : ""}
           </p>
         )}
@@ -510,14 +510,14 @@ function AppCard({
             <input type="hidden" name="installation_id" value={installationId} />
             <input type="hidden" name="repo" value={repo.full_name} />
             <SubmitButton
-              pending="Starting scan…"
+              pending="Starting check…"
               className={
                 scan?.status === "done"
                   ? `${BUTTON} border border-zinc-700 text-zinc-200 hover:bg-zinc-900`
                   : `${BUTTON} bg-white text-zinc-900 hover:bg-zinc-200`
               }
             >
-              {scan ? "Scan again" : "Scan now"}
+              {scan ? "Check again" : "Check now"}
             </SubmitButton>
           </form>
         )}

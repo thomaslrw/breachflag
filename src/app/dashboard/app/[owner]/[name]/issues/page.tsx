@@ -84,13 +84,13 @@ async function Issues({ params, searchParams }: { params: AppParams; searchParam
     <section>
       <PageHeader
         title="Issues"
-        sub={latest?.finished_at ? `From the latest scan of ${repo.split("/")[1]}, ${timeAgo(latest.finished_at)}` : repo}
+        sub={latest?.finished_at ? `From the latest check of ${repo.split("/")[1]}, ${timeAgo(latest.finished_at)}` : repo}
       >
-        <ScanButton repo={repo} installationId={app.installationId} label={latest ? "Scan again" : "Scan now"} primary={!latest} />
+        <ScanButton repo={repo} installationId={app.installationId} label={latest ? "Check again" : "Check now"} primary={!latest} />
       </PageHeader>
 
       {!latest ? (
-        <p className="mt-8 rounded-xl p-6 text-zinc-300 glass">No finished scans yet. Run a scan to see this app&apos;s issues.</p>
+        <p className="mt-8 rounded-xl p-6 text-zinc-300 glass">No finished checks yet. Run a check to see this app&apos;s issues.</p>
       ) : (
         <>
           <nav aria-label="Filter issues" className="mt-8 flex flex-wrap items-center gap-2">
@@ -170,7 +170,7 @@ async function Issues({ params, searchParams }: { params: AppParams; searchParam
             <FixPanel
               count={openShown.length}
               prompt={buildFixPrompt({ repo, branch: latest.summary?.branch, siteUrl: latest.summary?.live?.url, findings: openShown })}
-              scanAgain={<ScanButton repo={repo} installationId={app.installationId} label="Scan again" />}
+              scanAgain={<ScanButton repo={repo} installationId={app.installationId} label="Check again" />}
             />
           )}
           {status === "open" && filtered && openShown.length > 0 && openShown.length < open.length && (
