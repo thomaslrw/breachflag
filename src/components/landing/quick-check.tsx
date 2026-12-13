@@ -32,30 +32,27 @@ function CopyButton({ text, label }: { text: string; label: string }) {
 
 export function QuickCheck() {
   return (
-    <div className="max-w-[34rem] rounded-xl border border-zinc-800 bg-zinc-950/60 p-4">
-      <p className="text-sm text-zinc-400">Paste this into Claude, Cursor or any AI coding assistant:</p>
-      <div className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-zinc-800 bg-black px-3 py-2.5">
+    <div className="max-w-[34rem] rounded-xl border border-zinc-800 bg-zinc-950/60 p-3.5 sm:p-4">
+      <p className="text-sm text-zinc-400">Paste into your AI coding assistant:</p>
+      <div className="mt-2.5 flex items-center justify-between gap-3 rounded-lg border border-zinc-800 bg-black px-3 py-2.5">
         <code className="text-[13px] text-zinc-100">
           Run npx breachflag on <span className="text-red-400">[my app]</span>
         </code>
         <CopyButton text={PROMPT} label="Copy the prompt" />
       </div>
-      <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-zinc-500">
-        Or run it yourself in your app&rsquo;s folder:
-        <code className="rounded bg-zinc-900 px-1.5 py-0.5 text-[13px] text-zinc-200">npx breachflag</code>
+      <p className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-500">
+        Or in your app&rsquo;s folder:
+        <code className="rounded bg-zinc-900 px-1.5 py-0.5 text-[12px] text-zinc-200">npx breachflag</code>
         <CopyButton text="npx breachflag" label="Copy the command" />
-      </p>
-      <p className="mt-3 text-xs text-zinc-500">
-        Needs Node.js. Getting &ldquo;command not found&rdquo;? Install it free from{" "}
+        Needs{" "}
         <a
           href="https://nodejs.org"
           target="_blank"
           rel="noopener noreferrer"
           className="text-zinc-300 underline underline-offset-2 hover:text-white"
         >
-          nodejs.org
-        </a>{" "}
-        (about 2 minutes) and restart your AI assistant, or skip it and run the full scan with GitHub instead.
+          Node.js
+        </a>
       </p>
     </div>
   );

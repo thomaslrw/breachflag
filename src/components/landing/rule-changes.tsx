@@ -9,9 +9,9 @@ export async function RecentRuleChanges() {
   const items = (await publicRuleChanges()).all.slice(0, 3);
   return (
     <section>
-      <div className={`${CONTAINER} py-20 sm:py-28`}>
+      <div className={`${CONTAINER} py-12 sm:py-24`}>
         <h2 className="max-w-2xl text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">Recent rule changes</h2>
-        <p className="mt-4 max-w-2xl text-lg leading-relaxed text-zinc-600 dark:text-zinc-400">
+        <p className="mt-4 max-w-2xl text-base leading-relaxed sm:text-lg text-zinc-600 dark:text-zinc-400">
           The latest law, regulator and app store changes for people building software. Monitoring
           tells you which ones affect your software.
         </p>

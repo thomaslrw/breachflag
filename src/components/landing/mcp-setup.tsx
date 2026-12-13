@@ -18,7 +18,7 @@ const SETUPS = [
 
 export function McpSetup() {
   return (
-    <div className="mt-14 border-t border-zinc-900 pt-10">
+    <div className="mt-10 border-t border-zinc-900 pt-8 sm:mt-14 sm:pt-10">
       <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
         <h3 className="text-xl font-semibold">Set it up in one line</h3>
         <p className="text-sm text-zinc-500">No key needed to try it. BreachFlag itself never touches your code.</p>

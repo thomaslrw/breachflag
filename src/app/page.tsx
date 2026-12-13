@@ -18,21 +18,10 @@ import { McpSetup } from "@/components/landing/mcp-setup";
 // Black, white and greys, with red kept for high-severity issues and small accents.
 
 const RISKS = [
-  {
-    stat: "\u00a317.5m",
-    name: "Fines",
-    text: "UK and EU privacy law applies from your first user, whatever your size. Since February 2026, UK fines for cookie and marketing breaches can reach \u00a317.5 million or 4% of turnover.",
-  },
-  {
-    stat: "Same day",
-    name: "Removal from the app stores",
-    text: "Apple and Google pull apps that have no privacy policy or no way to delete an account. Store rules are not law, but a takedown stops your revenue the same day.",
-  },
-  {
-    stat: "No cap",
-    name: "Surprise bills",
-    text: "An AI endpoint with no limit, or a sign-up form bots can hammer, lets strangers spend your OpenAI, hosting and SMS credit. Missing limits are the most common flaw in AI-built apps.",
-  },
+  { stat: "\u00a317.5m", name: "Fines", text: "UK privacy fines now reach \u00a317.5m or 4% of turnover, from your first user." },
+  { stat: "Same day", name: "App store removal", text: "Apple and Google pull apps with no privacy policy or account deletion." },
+  { stat: "No cap", name: "Surprise bills", text: "An unlimited AI endpoint lets strangers spend your OpenAI credit." },
+  { stat: "72 hrs", name: "Breach reporting", text: "Leak user data and you may have to report it to the ICO within 72 hours." },
 ];
 
 const EXAMPLES: Record<string, string[]> = {
@@ -73,15 +62,15 @@ const STEPS = [
 const WHY_ONGOING = [
   {
     title: "Every prompt can undo a fix",
-    text: "AI builders rewrite whole files at a time. A database rule or key you fixed last week can quietly come back in the next change.",
+    text: "AI builders rewrite whole files. A fix from last week can quietly come back.",
   },
   {
     title: "Laws and store rules change",
-    text: "Privacy law, AI rules and app store policies are updated through the year. We add checks as they change, and they run on your app automatically.",
+    text: "Privacy law, AI rules and store policies change. New checks run on your app automatically.",
   },
   {
     title: "Packages get new flaws",
-    text: "Security flaws are found in popular packages every week. Code that was safe on Monday can be vulnerable by Friday.",
+    text: "New flaws are found in popular packages every week. Safe on Monday, vulnerable by Friday.",
   },
 ];
 
@@ -141,17 +130,17 @@ export default function Home() {
         <SiteNav />
         <div className={`${CONTAINER} pb-8 sm:pb-12`}>
 
-          <div className="mt-12 lg:mt-20">
+          <div className="mt-6 lg:mt-16">
             <Suspense fallback={null}>
               <CliWelcome />
             </Suspense>
-            <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-zinc-800 px-3 py-1 text-sm text-zinc-400">
+            <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-zinc-800 px-3 py-1 text-sm text-zinc-400">
               <span aria-hidden="true" className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-600" />
               Free quick check, no sign-up
             </p>
           </div>
           {/* The graphic runs from the top of the headline's capital letters to the bottom of the quick check card. */}
-          <div className="grid grid-cols-1 gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] lg:items-stretch lg:gap-16 xl:gap-20">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] lg:items-stretch lg:gap-16 xl:gap-20">
             <div className="min-w-0">
               <h1 className="text-[2.6rem] leading-[1.04] font-semibold min-[380px]:text-5xl tracking-tight [text-box:trim-start_cap_alphabetic] sm:text-6xl lg:text-[2.6rem] lg:whitespace-nowrap xl:text-[2.95rem]">
                 Your software works.
@@ -160,36 +149,30 @@ export default function Home() {
                   <span className="block">legal and safe.</span>
                 </span>
               </h1>
-              <p className="mt-7 max-w-[34rem] text-lg leading-relaxed text-zinc-600 dark:text-zinc-400">
-                BreachFlag checks your software&rsquo;s code against{" "}
-                {PILLARS[0].count} compliance rules and {PILLARS[1].count} security checks,
-                whether you built it with Lovable, Base44 or a coding agent like
-                Cursor or Claude Code. It flags what could get you fined, hacked or hit with a
-                surprise bill, then gives you one prompt to fix it.
+              <p className="mt-5 max-w-[34rem] text-base leading-relaxed text-zinc-600 sm:mt-7 sm:text-lg dark:text-zinc-400">
+                Find what could get your software fined, hacked or hit with a surprise bill,
+                whether you built it with Lovable, Base44, Cursor or Claude Code. Then fix it
+                with one prompt.
               </p>
-              <ol className="mt-9 max-w-[34rem] space-y-7">
+              <ol className="mt-7 max-w-[34rem] space-y-6 sm:mt-9 sm:space-y-7">
                 <li>
                   <h2 className={OPTION_LABEL}>
-                    Using Cursor, Claude Code or another coding agent?
+                    Using Cursor or Claude Code? Free quick check
                   </h2>
-                  <p className="mt-1 text-sm text-zinc-500">Free quick check. No sign-up.</p>
-                  <div className="mt-3">
+                  <div className="mt-2.5">
                     <QuickCheck />
                   </div>
                 </li>
                 <li>
                   <h2 className={OPTION_LABEL}>Code on GitHub?</h2>
                   <p className="mt-1 text-sm text-zinc-500">
-                    Full scan and ongoing Monitoring, from{" "}
+                    Full scan and Monitoring from{" "}
                     <Suspense fallback="£4.99">
                       <FromPrice />
-                    </Suspense>{" "}
-                    a month.{" "}
-                    <a href="#pricing" className="underline underline-offset-4 hover:text-white">
-                      See pricing
-                    </a>
+                    </Suspense>
+                    /month
                   </p>
-                  <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-3">
+                  <div className="mt-2.5 flex flex-wrap items-center gap-x-6 gap-y-3">
                     <GitHubButton />
                     <Link
                       href="/sample-report"
@@ -209,12 +192,9 @@ export default function Home() {
                 </li>
                 <li>
                   <h2 className={OPTION_LABEL}>Built in Lovable or Base44?</h2>
-                  <p className="mt-1 text-sm text-zinc-500">
-                    Link your app to GitHub in a couple of minutes, then run the full scan.
-                  </p>
                   <Link
                     href="/login?guide=open"
-                    className="mt-3 inline-flex items-center gap-1.5 text-base font-medium underline decoration-red-600 decoration-2 underline-offset-[6px] hover:decoration-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 dark:hover:decoration-white"
+                    className="mt-2 inline-flex items-center gap-1.5 text-base font-medium underline decoration-red-600 decoration-2 underline-offset-[6px] hover:decoration-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 dark:hover:decoration-white"
                   >
                     Set up in 3 steps
                     <span aria-hidden="true">&rarr;</span>
@@ -230,24 +210,22 @@ export default function Home() {
       </section>
 
       <section>
-        <div className={`${CONTAINER} py-20 sm:py-28`}>
-          <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr] lg:items-baseline lg:gap-20">
+        <div className={`${CONTAINER} py-12 sm:py-24`}>
+          <div className="grid gap-3 lg:grid-cols-[1fr_1.2fr] lg:items-baseline lg:gap-20">
             <h2 className={H2}>Why this matters</h2>
-            <p className="max-w-2xl text-lg leading-relaxed text-zinc-600 dark:text-zinc-400">
-              AI builders add sign-ups, analytics and payments in seconds, but
-              not the privacy policy, cookie consent or database rules those
-              features need. The good news: most of what we find takes minutes
-              to fix once you know it&rsquo;s there.
+            <p className="max-w-2xl text-base leading-relaxed text-zinc-600 sm:text-lg dark:text-zinc-400">
+              AI builders add sign-ups and payments in seconds, but not the privacy
+              policy or database rules they need. Most fixes take minutes.
             </p>
           </div>
-          <dl className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <dl className="mt-8 grid grid-cols-2 gap-3 sm:mt-12 sm:gap-4 lg:grid-cols-4">
             {RISKS.map((risk) => (
-              <div key={risk.name} className="glass flex flex-col rounded-2xl p-6 sm:p-7">
-                <dt className="mt-4 text-lg font-semibold">{risk.name}</dt>
-                <dd className="order-first text-4xl font-semibold tracking-tight text-red-500 tabular-nums">
+              <div key={risk.name} className="glass flex flex-col rounded-2xl p-4 sm:p-6">
+                <dt className="mt-2 text-sm font-semibold sm:mt-3 sm:text-base">{risk.name}</dt>
+                <dd className="order-first text-2xl font-semibold tracking-tight text-red-500 tabular-nums sm:text-4xl">
                   <SlotText text={risk.stat} />
                 </dd>
-                <dd className="mt-2 leading-relaxed text-zinc-400">{risk.text}</dd>
+                <dd className="mt-1 text-xs leading-relaxed text-zinc-400 sm:text-sm">{risk.text}</dd>
               </div>
             ))}
           </dl>
@@ -255,30 +233,29 @@ export default function Home() {
       </section>
 
       <section id="what-we-check">
-        <div className={`${CONTAINER} py-20 sm:py-28`}>
+        <div className={`${CONTAINER} py-12 sm:py-24`}>
           <h2 className={`max-w-2xl ${H2}`}>{CATALOG.length}-point checks</h2>
-          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-zinc-600 dark:text-zinc-400">
-            Every scan runs every check that applies to your app. Each one ends
-            with a clear result: issue found, no evidence found, no issue found,
-            or doesn&rsquo;t apply, with the reason.
+          <p className="mt-3 max-w-2xl text-base leading-relaxed text-zinc-600 sm:mt-4 sm:text-lg dark:text-zinc-400">
+            Every scan runs every check that applies to your app, and each one
+            ends with a clear result and the reason.
           </p>
-          <div className="mt-14 grid gap-12 lg:grid-cols-2">
+          <div className="mt-8 grid gap-4 sm:mt-12 sm:gap-6 lg:grid-cols-2">
             {PILLARS.map((pillar) => (
-              <div key={pillar.id} className="glass rounded-2xl p-6 sm:p-8">
+              <div key={pillar.id} className="glass rounded-2xl p-5 sm:p-8">
                 <h3 className="flex items-baseline justify-between gap-4">
-                  <span className="text-2xl font-semibold">{pillar.name}</span>
+                  <span className="text-xl font-semibold sm:text-2xl">{pillar.name}</span>
                   <span className="text-zinc-500">{pillar.count} checks</span>
                 </h3>
                 <p className="mt-2 text-zinc-600 dark:text-zinc-400">{pillar.blurb}</p>
-                <ul className="mt-5 space-y-2">
-                  {EXAMPLES[pillar.id].map((item) => (
-                    <li key={item} className="flex gap-2.5 leading-snug">
+                <ul className="mt-4 space-y-1.5 text-sm sm:mt-5 sm:space-y-2 sm:text-base">
+                  {EXAMPLES[pillar.id].map((item, i) => (
+                    <li key={item} className={`flex gap-2.5 leading-snug ${i > 3 ? "max-sm:hidden" : ""}`}>
                       <span aria-hidden="true" className="mt-[0.5rem] h-1.5 w-1.5 shrink-0 rounded-full bg-red-600" />
                       {item}
                     </li>
                   ))}
                 </ul>
-                <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-1.5 text-sm">
+                <dl className="mt-6 hidden grid-cols-2 gap-x-6 gap-y-1.5 text-sm sm:grid">
                   {AREAS.filter((a) => a.pillar === pillar.id).map((area) => {
                     const n = CATALOG.filter((c) => c.id.startsWith(`${area.prefix}-`)).length;
                     return n ? (
@@ -292,7 +269,7 @@ export default function Home() {
               </div>
             ))}
           </div>
-          <p className="mt-12">
+          <p className="mt-6 sm:mt-10">
             <Link
               href="/checks"
               className="text-base font-medium underline decoration-red-600 decoration-2 underline-offset-[6px] hover:decoration-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 dark:hover:decoration-white"
@@ -313,42 +290,44 @@ export default function Home() {
       </section>
 
       <section>
-        <div className={`${CONTAINER} py-20 sm:py-28`}>
+        <div className={`${CONTAINER} py-12 sm:py-24`}>
           <h2 className={H2}>How it works</h2>
-          <ol className="mt-12 grid gap-10 md:grid-cols-3">
+          <ol className="mt-6 grid gap-5 sm:mt-10 md:grid-cols-3 md:gap-10">
             {STEPS.map((step, i) => (
-              <li key={step.title}>
+              <li key={step.title} className="flex gap-4 md:block">
                 <span
                   aria-hidden="true"
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-red-600/70 text-lg font-semibold text-red-500"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-red-600/70 text-sm font-semibold text-red-500 md:h-10 md:w-10 md:text-lg"
                 >
                   {i + 1}
                 </span>
-                <h3 className="mt-5 text-xl font-semibold">{step.title}</h3>
-                <p className="mt-2 leading-relaxed text-zinc-600 dark:text-zinc-400">{step.text}</p>
+                <div>
+                  <h3 className="text-base font-semibold md:mt-5 md:text-xl">{step.title}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-zinc-600 md:mt-2 md:text-base dark:text-zinc-400">{step.text}</p>
+                </div>
               </li>
             ))}
           </ol>
-          <p className="mt-12 max-w-2xl text-zinc-500">
-            Built your app in Lovable or Base44? Link it to GitHub from inside
-            your builder first. It takes a couple of minutes, and we show you how.
+          <p className="mt-6 max-w-2xl text-sm text-zinc-500 sm:mt-10 sm:text-base">
+            Built in Lovable or Base44?{" "}
+            <Link href="/login?guide=open" className="underline underline-offset-4 hover:text-zinc-300">
+              Link it to GitHub in 3 steps
+            </Link>
           </p>
         </div>
       </section>
 
       <section>
-        <div className={`${CONTAINER} py-20 sm:py-28`}>
+        <div className={`${CONTAINER} py-12 sm:py-24`}>
         {/* The chat runs from the top of the heading to the end of step 3. */}
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-stretch lg:gap-16">
           <div className="min-w-0">
             <h2 className={`${H2} [text-box:trim-start_cap_alphabetic]`}>Your coding agent sees what we found</h2>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-zinc-600 dark:text-zinc-400">
-              MCP is a standard way for AI coding agents to use other tools.
-              Connect BreachFlag once, and Claude, Cursor and other agents can
-              read your scan results, explain each issue and fix it in your
-              code, right where you&rsquo;re already working.
+            <p className="mt-3 max-w-xl text-base leading-relaxed text-zinc-600 sm:mt-5 sm:text-lg dark:text-zinc-400">
+              Connect BreachFlag to Claude, Cursor or any coding agent that supports MCP. Your
+              agent can read your results, explain each issue and fix it where you already work.
             </p>
-            <ol className="mt-9 space-y-6">
+            <ol className="mt-6 space-y-4 sm:mt-9 sm:space-y-6">
               {MCP_STEPS.map((step, i) => (
                 <li key={step.title} className="flex gap-4">
                   <span
@@ -359,14 +338,14 @@ export default function Home() {
                   </span>
                   <div>
                     <h3 className="font-semibold">{step.title}</h3>
-                    <p className="mt-1 leading-relaxed text-zinc-400">{step.text}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-zinc-400 sm:text-base">{step.text}</p>
                   </div>
                 </li>
               ))}
             </ol>
           </div>
           {/* On wide screens the chat fills the height of the text beside it, never more. */}
-          <div className="relative min-w-0 lg:min-h-0">
+          <div className="relative hidden min-w-0 sm:block lg:min-h-0">
             <div className="h-full lg:absolute lg:inset-0">
               <AgentChat />
             </div>
@@ -377,16 +356,15 @@ export default function Home() {
       </section>
 
       <section>
-        <div className={`${CONTAINER} py-20 sm:py-28`}>
+        <div className={`${CONTAINER} py-12 sm:py-24`}>
           <h2 className={`max-w-2xl ${H2}`}>Your app changes every day. So do the risks.</h2>
-          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-zinc-600 dark:text-zinc-400">
-            A one-off check only tells you about today. Monitoring checks again
-            every time something changes, and only tells you when there&rsquo;s
-            something new to fix.
+          <p className="mt-3 max-w-2xl text-base leading-relaxed text-zinc-600 sm:mt-4 sm:text-lg dark:text-zinc-400">
+            A one-off check only covers today. Monitoring checks again whenever
+            something changes, and tells you only when there&rsquo;s something new.
           </p>
-          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6 grid gap-3 sm:mt-12 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
             {WHY_ONGOING.map((w) => (
-              <div key={w.title} className="glass rounded-2xl p-6">
+              <div key={w.title} className="glass rounded-2xl p-4 sm:p-6">
                 <h3 className="font-semibold">{w.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-zinc-400">{w.text}</p>
               </div>
@@ -400,12 +378,12 @@ export default function Home() {
       </Suspense>
 
       <section id="faq" className="scroll-mt-8">
-        <div className={`${CONTAINER} py-20 sm:py-28`}>
+        <div className={`${CONTAINER} py-12 sm:py-24`}>
           <h2 className={`max-w-2xl ${H2}`}>Questions</h2>
-          <div className="mt-10 max-w-3xl divide-y divide-zinc-200 border-y border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
+          <div className="mt-6 max-w-3xl divide-y divide-zinc-200 border-y border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
             {FAQ.map((item) => (
-              <details key={item.q} className="group py-5">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-lg font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 [&::-webkit-details-marker]:hidden">
+              <details key={item.q} className="group py-4">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-base font-medium sm:text-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 [&::-webkit-details-marker]:hidden">
                   {item.q}
                   <span aria-hidden="true" className="shrink-0 text-xl text-zinc-500 transition-transform group-open:rotate-45">+</span>
                 </summary>
@@ -417,9 +395,9 @@ export default function Home() {
       </section>
 
       <section id="pricing" className="scroll-mt-8">
-        <div className={`${CONTAINER} py-20 sm:py-28`}>
+        <div className={`${CONTAINER} py-12 sm:py-24`}>
           <h2 className={`max-w-2xl ${H2}`}>Pricing</h2>
-          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-zinc-600 dark:text-zinc-400">
+          <p className="mt-3 max-w-2xl text-base leading-relaxed text-zinc-600 sm:mt-4 sm:text-lg dark:text-zinc-400">
             Start with the free quick check. Monitoring runs every check on
             your apps and keeps watching them, on one subscription.
           </p>

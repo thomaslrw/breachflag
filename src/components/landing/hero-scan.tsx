@@ -154,7 +154,7 @@ export function HeroScan() {
         })}
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5 border-t border-white/10 px-5 py-3 text-xs">
+      <div className="hidden flex-wrap items-center gap-1.5 border-t border-white/10 px-5 py-3 text-xs sm:flex">
         <span className="mr-1 text-zinc-500">Built with</span>
         {STACK.map((tech) => (
           <span
@@ -194,7 +194,7 @@ export function HeroScan() {
           })}
         </ul>
 
-        <div className="grid min-h-[23.5rem] overflow-hidden md:min-h-0">
+        <div className="grid min-h-[14rem] overflow-hidden sm:min-h-[23.5rem] md:min-h-0">
           {/* While scanning: what it's doing right now */}
           <ol
             className="flex flex-col gap-3 p-4 transition-opacity duration-500 [grid-area:1/1]"
@@ -229,7 +229,7 @@ export function HeroScan() {
                 you&rsquo;d have to report.
               </p>
             </div>
-            <pre className="glass-inset overflow-hidden rounded-lg px-3 py-2.5 font-mono text-[11px] leading-relaxed text-zinc-400">
+            <pre className="glass-inset hidden overflow-hidden rounded-lg px-3 py-2.5 sm:block font-mono text-[11px] leading-relaxed text-zinc-400">
               <span className="block text-zinc-600">supabase/migrations/0001.sql</span>
               <span className="block">create table profiles (</span>
               <span className="block">  email text, name text</span>
