@@ -5,12 +5,9 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import posthog from "posthog-js";
 import { LogoMark } from "@/components/logo";
 
-// `identity` is the signed-in user's stable Supabase user id, plus person properties for PostHog.
-type Identity = { id: string; email: string | null; githubLogin: string | null };
-type Props = { apps: string[]; login: string | null; signOut: () => void; monitoring: boolean; identity?: Identity | null };
+type Props = { apps: string[]; login: string | null; signOut: () => void; monitoring: boolean };
 
 const APP_PAGES = [
   { page: "", label: "Overview" },
@@ -138,7 +135,7 @@ function Nav({ apps, login, signOut, monitoring, onNavigate }: Props & { onNavig
         <a href="mailto:contact@breachflag.com" className={item(false)}>
           Help and feedback
         </a>
-        <form action={signOut} onSubmit={() => posthog.__loaded && posthog.reset()} className="mt-2 flex items-center justify-between gap-2 px-3">
+        <form action={signOut} className="mt-2 flex items-center justify-between gap-2 px-3">
           <span className="truncate text-xs text-zinc-500">{login}</span>
           <button type="submit" className="shrink-0 rounded-md px-2 py-1 text-xs text-zinc-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 glass-button">
             Sign out
@@ -157,16 +154,6 @@ export function Sidebar(props: Props) {
     setLastPath(path);
     setOpen(false);
   }
-  // Tie this browser's PostHog activity to the signed-in user (once per user; a no-op if already identified as them).
-  const { identity } = props;
-  useEffect(() => {
-    if (!identity || !posthog.__loaded) return;
-    if (posthog.get_distinct_id() === identity.id) return;
-    posthog.identify(identity.id, {
-      ...(identity.email ? { email: identity.email } : {}),
-      ...(identity.githubLogin ? { github_login: identity.githubLogin } : {}),
-    });
-  }, [identity]);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);

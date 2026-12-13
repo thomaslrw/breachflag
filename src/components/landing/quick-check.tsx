@@ -5,7 +5,6 @@
 // The box shows "[my app]" as a placeholder; the copied text says "my app",
 // which works as it is when pasted in the app's own project.
 import { useState } from "react";
-import posthog from "posthog-js";
 
 const PROMPT = "Run npx breachflag on my app";
 
@@ -17,7 +16,6 @@ function CopyButton({ text, label }: { text: string; label: string }) {
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(text);
-          if (posthog.__loaded) posthog.capture("quick_check_prompt_copied");
           setDone(true);
           setTimeout(() => setDone(false), 1500);
         } catch {

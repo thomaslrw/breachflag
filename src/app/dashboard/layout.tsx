@@ -57,7 +57,6 @@ async function SidebarData() {
       login={user ? (githubLogin(user) ?? user.email ?? null) : null}
       signOut={signOut}
       monitoring={monitoring}
-      identity={user ? { id: user.id, email: user.email ?? null, githubLogin: githubLogin(user) } : null}
     />
   );
 }

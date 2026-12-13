@@ -6,7 +6,6 @@ import { listInstallationRepos } from "@/lib/github/app";
 import { appPath } from "@/lib/dashboard-data";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import { captureServerEvent } from "@/lib/posthog-server";
 
 // Straight to payment. People who chose Monitoring on the free check's results
 // page come here after GitHub, so there's no extra plan page in between.
@@ -51,6 +50,5 @@ export async function GET(request: NextRequest) {
     chosenCurrency: request.cookies.get(CURRENCY_COOKIE)?.value,
     test,
   });
-  if (url) await captureServerEvent(user.id, "monitoring_checkout_started", { plan, test_mode: test });
   return url ? NextResponse.redirect(url, 303) : planPage("&error=checkout");
 }

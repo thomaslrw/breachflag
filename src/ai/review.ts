@@ -4,7 +4,6 @@ import { notApplicableReason } from "@/coverage/applies";
 import type { Finding, RepoContext } from "@/scanner/types";
 import { code } from "@/scanner/checks/helpers";
 import { legalText, plainText, siteText } from "@/scanner/checks/kit";
-import { captureAiGeneration, newAiTraceId } from "./observability";
 
 // The AI review: Claude reads a compact bundle of the app (policies, terms,
 // page copy, database schema, server routes and AI prompts) and judges the
@@ -90,7 +89,7 @@ const NO_DASH = (s: string) => s.replace(/\s*[—–]\s*/g, ", ").trim();
 export async function runAiReview(
   pack: string,
   profile: AppProfile,
-  opts: { apiKey?: string; provider?: Provider; model?: string; fetch?: typeof fetch; liveText?: string; distinctId?: string; sessionId?: string } = {},
+  opts: { apiKey?: string; provider?: Provider; model?: string; fetch?: typeof fetch; liveText?: string } = {},
 ): Promise<AiResult> {
   const chosen = opts.apiKey !== undefined ? { provider: opts.provider ?? "anthropic", apiKey: opts.apiKey } : aiProvider();
   if (!chosen?.apiKey) return { findings: [], ran: [] };
@@ -112,10 +111,6 @@ export async function runAiReview(
   const user = `<checks>\n${checks}\n</checks>\n\n<app_bundle>\n${bundle}\n</app_bundle>\n\nAnswer every check in the list.`;
 
   let text = "";
-  const maxTokens = provider === "openai" ? 12000 : 8000;
-  const startedAt = Date.now();
-  // One review is one trace. The scan is the session, the scan's owner is the person.
-  const trace = { distinctId: opts.distinctId, traceId: newAiTraceId(), sessionId: opts.sessionId, spanName: "ai_review", provider, model, system, user, maxTokens, startedAt };
   try {
     const f = opts.fetch ?? fetch;
     const res =
@@ -140,21 +135,15 @@ export async function runAiReview(
             body: JSON.stringify({ model, max_tokens: 8000, system, messages: [{ role: "user", content: user }] }),
             signal: AbortSignal.timeout(120_000),
           });
-    if (!res.ok) {
-      captureAiGeneration({ ...trace, httpStatus: res.status, error: `HTTP ${res.status}` });
-      return { findings: [], ran: [], model, error: `AI review failed: ${res.status}` };
-    }
+    if (!res.ok) return { findings: [], ran: [], model, error: `AI review failed: ${res.status}` };
     if (provider === "openai") {
-      const data = (await res.json()) as { choices?: { message?: { content?: string } }[]; usage?: { prompt_tokens?: number; completion_tokens?: number } };
+      const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
       text = data.choices?.[0]?.message?.content ?? "";
-      captureAiGeneration({ ...trace, output: text, httpStatus: res.status, inputTokens: data.usage?.prompt_tokens, outputTokens: data.usage?.completion_tokens });
     } else {
-      const data = (await res.json()) as { content?: { type: string; text?: string }[]; usage?: { input_tokens?: number; output_tokens?: number } };
+      const data = (await res.json()) as { content?: { type: string; text?: string }[] };
       text = (data.content ?? []).filter((c) => c.type === "text").map((c) => c.text ?? "").join("");
-      captureAiGeneration({ ...trace, output: text, httpStatus: res.status, inputTokens: data.usage?.input_tokens, outputTokens: data.usage?.output_tokens });
     }
   } catch (e) {
-    captureAiGeneration({ ...trace, error: e instanceof Error ? e.name : "Error" });
     return { findings: [], ran: [], model, error: `AI review failed: ${e instanceof Error ? e.message : String(e)}` };
   }
 

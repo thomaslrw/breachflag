@@ -47,4 +47,3 @@ next-env.d.ts
 /packages/cli/dist/
 /packages/cli/*.tgz
 /packages/cli/LICENSE
-.env.local
