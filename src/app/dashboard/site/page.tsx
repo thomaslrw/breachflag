@@ -69,7 +69,7 @@ async function SiteSettings({ searchParams }: { searchParams: SiteSearchParams }
       <p className="mt-3 text-sm text-zinc-400">
         We visit your site like a normal visitor. We never log in, submit forms,
         send attack traffic or change anything. To see whether your database is
-        open, we only count rows a stranger could read, and never download them.
+        open, we only count rows or list file names a stranger could see, and never download them.
       </p>
 
       <Toast param="status" messages={STATUS} />
@@ -137,7 +137,7 @@ async function SiteSettings({ searchParams }: { searchParams: SiteSearchParams }
               <input type="checkbox" name="authorise" value="yes" required className="mt-0.5 h-4 w-4 shrink-0 accent-red-600" />
               <span>
                 I own this site and authorise BreachFlag to test it as a logged-out visitor, including checking
-                whether its database can be read with the public key it sends to every visitor.
+                whether its database or file storage can be read with the public settings it sends to every visitor.
               </span>
             </label>
             <SubmitButton pending="Checking your site…" className={`${BUTTON} bg-white text-zinc-900 hover:bg-zinc-200`}>
