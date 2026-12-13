@@ -130,19 +130,15 @@ export default function Home() {
         <SiteNav />
         <div className={`${CONTAINER} pb-8 sm:pb-12`}>
 
-          <div className="mt-6 lg:mt-16">
+          <div className="pt-6 lg:pt-14">
             <Suspense fallback={null}>
               <CliWelcome />
             </Suspense>
-            <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-zinc-800 px-3 py-1 text-sm text-zinc-400">
-              <span aria-hidden="true" className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-600" />
-              Free quick check, no sign-up
-            </p>
           </div>
           {/* The graphic runs from the top of the headline's capital letters to the bottom of the quick check card. */}
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] lg:items-stretch lg:gap-16 xl:gap-20">
             <div className="min-w-0">
-              <h1 className="text-[2.6rem] leading-[1.04] font-semibold min-[380px]:text-5xl tracking-tight [text-box:trim-start_cap_alphabetic] sm:text-6xl lg:text-[2.6rem] lg:whitespace-nowrap xl:text-[2.95rem]">
+              <h1 className="text-[1.9rem] leading-[1.06] font-semibold min-[380px]:text-[2.1rem] min-[420px]:text-[2.3rem] tracking-tight whitespace-nowrap [text-box:trim-start_cap_alphabetic] sm:text-6xl lg:text-[2.6rem] lg:whitespace-nowrap xl:text-[2.95rem]">
                 Your software works.
                 <span className="block text-zinc-400 dark:text-zinc-500">
                   Now check it&rsquo;s
@@ -157,7 +153,7 @@ export default function Home() {
               <ol className="mt-7 max-w-[34rem] space-y-6 sm:mt-9 sm:space-y-7">
                 <li>
                   <h2 className={OPTION_LABEL}>
-                    Using Cursor or Claude Code? Free quick check
+                    Cursor or Claude Code? Free quick check
                   </h2>
                   <div className="mt-2.5">
                     <QuickCheck />
@@ -172,32 +168,28 @@ export default function Home() {
                     </Suspense>
                     /month
                   </p>
-                  <div className="mt-2.5 flex flex-wrap items-center gap-x-6 gap-y-3">
+                  <div className="mt-2.5">
                     <GitHubButton />
-                    <Link
-                      href="/sample-report"
-                      className="text-base font-medium underline decoration-red-600 decoration-2 underline-offset-[6px] hover:decoration-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 dark:hover:decoration-white"
-                    >
-                      See a sample report
-                    </Link>
                   </div>
-                  <p className="mt-3 flex items-center gap-2 text-sm text-zinc-400">
-                    <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.6">
-                      <rect x="3" y="7" width="10" height="7" rx="1.5" />
-                      <path d="M5.5 7V5a2.5 2.5 0 015 0v2" />
-                    </svg>
-                    Read-only. You choose which repos. We never change your code.
+                  <p className="mt-2.5 text-xs leading-relaxed text-zinc-500">
+                    Read-only, and we never change your code. By continuing you accept our{" "}
+                    <Link href="/terms" className="underline underline-offset-2 hover:text-zinc-300">
+                      Terms
+                    </Link>{" "}
+                    and confirm you&apos;ve read our{" "}
+                    <Link href="/privacy" className="underline underline-offset-2 hover:text-zinc-300">
+                      Privacy notice
+                    </Link>
+                    .
                   </p>
-                  <TermsNote className="mt-2" />
                 </li>
                 <li>
                   <h2 className={OPTION_LABEL}>Built in Lovable or Base44?</h2>
                   <Link
                     href="/login?guide=open"
-                    className="mt-2 inline-flex items-center gap-1.5 text-base font-medium underline decoration-red-600 decoration-2 underline-offset-[6px] hover:decoration-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 dark:hover:decoration-white"
+                    className="mt-2 inline-block text-base font-medium underline decoration-red-600 decoration-2 underline-offset-[6px] hover:decoration-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 dark:hover:decoration-white"
                   >
-                    Set up in 3 steps
-                    <span aria-hidden="true">&rarr;</span>
+                    Set up in 3 steps &rarr;
                   </Link>
                 </li>
               </ol>

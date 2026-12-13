@@ -33,27 +33,27 @@ function CopyButton({ text, label }: { text: string; label: string }) {
 export function QuickCheck() {
   return (
     <div className="max-w-[34rem] rounded-xl border border-zinc-800 bg-zinc-950/60 p-3.5 sm:p-4">
-      <p className="text-sm text-zinc-400">Paste into your AI coding assistant:</p>
+      <p className="text-sm text-zinc-400">
+        Paste into your coding agent{" "}
+        <span className="text-xs text-zinc-500">
+          (needs{" "}
+          <a
+            href="https://nodejs.org"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-2 hover:text-white"
+          >
+            Node.js
+          </a>
+          )
+        </span>
+      </p>
       <div className="mt-2.5 flex items-center justify-between gap-3 rounded-lg border border-zinc-800 bg-black px-3 py-2.5">
-        <code className="text-[13px] text-zinc-100">
+        <code className="text-[12px] text-zinc-100 sm:text-[13px]">
           Run npx breachflag on <span className="text-red-400">[my app]</span>
         </code>
         <CopyButton text={PROMPT} label="Copy the prompt" />
       </div>
-      <p className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-500">
-        Or in your app&rsquo;s folder:
-        <code className="rounded bg-zinc-900 px-1.5 py-0.5 text-[12px] text-zinc-200">npx breachflag</code>
-        <CopyButton text="npx breachflag" label="Copy the command" />
-        Needs{" "}
-        <a
-          href="https://nodejs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-zinc-300 underline underline-offset-2 hover:text-white"
-        >
-          Node.js
-        </a>
-      </p>
     </div>
   );
 }

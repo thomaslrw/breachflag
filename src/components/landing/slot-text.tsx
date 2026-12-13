@@ -31,7 +31,7 @@ export function SlotText({ text, className = "" }: { text: string; className?: s
       <span aria-hidden="true" className="inline-flex">
         {[...text].map((ch, i) => {
           const strip = reel(ch, i);
-          if (strip.length === 1) return <span key={i} className="whitespace-pre">{ch}</span>;
+          if (strip.length === 1) return <span key={i} className="inline-block h-[1.1em] align-bottom leading-[1.1] whitespace-pre">{ch}</span>;
           const shift = landed ? (strip.length - 1) / strip.length : 0;
           return (
             <span key={i} className="relative inline-block h-[1.1em] overflow-hidden align-bottom leading-[1.1]">
