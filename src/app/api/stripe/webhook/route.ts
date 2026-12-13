@@ -2,8 +2,6 @@ import { NextResponse, type NextRequest } from "next/server";
 import type Stripe from "stripe";
 import { grantFromSession, stripe, syncSubscription } from "@/lib/billing";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { captureServerEvent } from "@/lib/posthog-server";
-import { serverLog } from "@/lib/posthog-logs";
 
 // Stripe tells us about payments here. Every event's signature is checked
 // against the webhook secret before anything is read.
@@ -24,43 +22,17 @@ export async function POST(request: NextRequest) {
       // Try the next secret.
     }
   }
-  if (!event) {
-    serverLog("warn", "Stripe webhook rejected: invalid signature", { route: "/api/stripe/webhook" });
-    return NextResponse.json({ error: "invalid signature" }, { status: 400 });
-  }
-  serverLog("info", "Stripe webhook received", { route: "/api/stripe/webhook", stripe_event_type: event.type, livemode: event.livemode });
+  if (!event) return NextResponse.json({ error: "invalid signature" }, { status: 400 });
 
   const admin = createAdminClient();
   switch (event.type) {
     case "checkout.session.completed":
     case "checkout.session.async_payment_succeeded":
-    {
-      const session = event.data.object;
-      await grantFromSession(admin, session);
-      const paid = session.mode === "payment" ? session.payment_status === "paid" : true;
-      if (session.metadata?.user_id && session.metadata?.repo && session.status === "complete" && paid) {
-        await captureServerEvent(session.metadata.user_id, "monitoring_purchased", {
-          plan: session.metadata.plan,
-          mode: session.mode,
-          amount: session.amount_total != null ? session.amount_total / 100 : undefined,
-          currency: session.currency,
-          livemode: session.livemode,
-        });
-      }
+      await grantFromSession(admin, event.data.object);
       break;
-    }
     case "customer.subscription.updated":
     case "customer.subscription.deleted":
       await syncSubscription(admin, event.data.object);
-      if (event.type === "customer.subscription.deleted") {
-        const { data: owner } = await admin
-          .from("entitlements")
-          .select("user_id")
-          .eq("stripe_subscription_id", event.data.object.id)
-          .limit(1)
-          .maybeSingle();
-        if (owner?.user_id) await captureServerEvent(owner.user_id as string, "monitoring_subscription_cancelled");
-      }
       break;
   }
   return NextResponse.json({ received: true });

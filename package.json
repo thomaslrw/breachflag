@@ -16,11 +16,6 @@
     "sample-report": "tsx --conditions=react-server scripts/sample-report.ts"
   },
   "dependencies": {
-    "@opentelemetry/api-logs": "^0.223.0",
-    "@opentelemetry/exporter-logs-otlp-http": "^0.302.0",
-    "@opentelemetry/resources": "^3.1.2",
-    "@opentelemetry/sdk-logs": "^3.1.2",
-    "@posthog/mcp": "1.15.1",
     "@sentry/nextjs": "^11.21.0",
     "@sentry/node": "^11.21.0",
     "@supabase/ssr": "^0.12.7",
@@ -29,8 +24,6 @@
     "axe-core": "^4.14.1",
     "next": "16.4.6",
     "playwright": "^1.65.1",
-    "posthog-js": "^1.458.10",
-    "posthog-node": "^6.9.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "server-only": "^0.0.1",

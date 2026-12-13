@@ -485,7 +485,7 @@ async function aiReview(
       return { findings, ran: prevAi.ran, at: prevAi.at, model: prevAi.model, input: prevAi.input, limited };
     }
   }
-  const r = await runAiReview(pack, profile, { liveText, distinctId: scan.user_id, sessionId: scan.id }).catch(() => ({ findings: [], ran: [] as string[] }));
+  const r = await runAiReview(pack, profile, { liveText }).catch(() => ({ findings: [], ran: [] as string[] }));
   return {
     findings: r.findings,
     ran: r.ran,
