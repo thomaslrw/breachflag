@@ -225,3 +225,37 @@ export async function callTool(db: SupabaseClient, userId: string, name: string,
   }
   return `Unknown tool: ${name}`;
 }
+
+/** owner/repo from a Git remote address (https or SSH), or null if it isn't GitHub. */
+export function repoFromRemote(remote: string): string | null {
+  const m = remote.trim().match(/github\.com[/:]([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+?)(?:\.git)?\/?$/);
+  return m ? `${m[1]}/${m[2]}` : null;
+}
+
+/**
+ * One line on where an app stands, for a coding agent to show after each task.
+ * Reads saved results only: it never starts a scan, so it costs nothing to call often.
+ * Returns null when the repository isn't in this user's BreachFlag.
+ */
+export async function statusLine(db: SupabaseClient, userId: string, remote: string): Promise<string | null> {
+  const repo = repoFromRemote(remote);
+  if (!repo) return null;
+  const scans = await latestScans(db, userId);
+  const match = [...scans.keys()].find((r) => r.toLowerCase() === repo.toLowerCase());
+  if (!match) return null;
+  const latest = scans.get(match)!;
+  const done = await latestDone(db, userId, match);
+  const scanning = latest.status === "queued" || latest.status === "running" ? " A new scan is running." : "";
+  if (!done) return `BreachFlag: ${match} has no finished scan yet.${scanning}`;
+  const rows = (await openFindings(db, done.id)).filter((f) => f.source !== "evidence");
+  const high = rows.filter((f) => f.severity === "high").length;
+  const fresh = Number(done.summary?.newIssues ?? 0);
+  const link = `${SITE()}/dashboard/scans/${done.id}`;
+  if (!rows.length) return `BreachFlag: no open issues in ${match}.${scanning}`;
+  return [
+    `BreachFlag: ${rows.length} open issue${rows.length === 1 ? "" : "s"} in ${match}`,
+    high ? ` (${high} high)` : "",
+    fresh ? `, ${fresh} new in the latest scan` : "",
+    `.${scanning} Ask your agent to fix them, or see ${link}`,
+  ].join("");
+}

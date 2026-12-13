@@ -12,6 +12,32 @@ import { deleteAccount, openBillingPortal, setCustomerView, stopProtecting } fro
 import { addWebhook, removeChannel, revokeAgentKey, setWeeklyEmail, testChannel } from "./alert-actions";
 import { AgentConnect } from "./agent-connect";
 import { PushToggle } from "./push-toggle";
+import { CopyButton } from "@/components/copy-button";
+
+
+// Claude Code hook (Settings > Your coding agent): after each task, Claude Code
+// asks BreachFlag where this project stands and shows one line. It only reads
+// saved results, so it never starts a scan or uses AI.
+const SITE_URL = process.env.SITE_URL ?? "https://breachflag.com";
+const CLAUDE_HOOK = JSON.stringify(
+  {
+    hooks: {
+      Stop: [
+        {
+          hooks: [
+            {
+              type: "command",
+              timeout: 10,
+              command: `curl -sf -m 5 -H 'Authorization: Bearer bf_YOUR_KEY' "${SITE_URL}/api/status?format=claude&repo=$(git remote get-url origin 2>/dev/null)" || true`,
+            },
+          ],
+        },
+      ],
+    },
+  },
+  null,
+  2,
+);
 
 export const metadata: Metadata = { title: "Settings | BreachFlag" };
 
@@ -238,7 +264,34 @@ async function Settings({ searchParams }: { searchParams: SettingsSearchParams }
             ))}
           </ul>
         )}
+        <details className="mt-4 rounded-lg p-4 glass">
+          <summary className="cursor-pointer list-none font-medium [&::-webkit-details-marker]:hidden">
+            Show results in Claude Code <span className="text-sm font-normal text-zinc-500">(optional)</span>
+          </summary>
+          <p className="mt-2 text-sm text-zinc-400">
+            After each task, Claude Code shows one line like &ldquo;BreachFlag: 2 open issues in your-app (1 high)&rdquo;.
+            It reads your latest results, so it never starts a scan. Projects that aren&apos;t in BreachFlag stay quiet.
+          </p>
+          <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm text-zinc-400">
+            <li>Create a key above, or use one you already have.</li>
+            <li>
+              Add this to <code className="rounded bg-zinc-900 px-1 text-zinc-200">.claude/settings.json</code> in your
+              project, or <code className="rounded bg-zinc-900 px-1 text-zinc-200">~/.claude/settings.json</code> for
+              every project, and replace <code className="rounded bg-zinc-900 px-1 text-zinc-200">bf_YOUR_KEY</code>{" "}
+              with your key.
+            </li>
+          </ol>
+          <div className="mt-3 flex items-start justify-between gap-3 rounded-lg glass-inset p-3">
+            <pre className="min-w-0 flex-1 overflow-x-auto font-mono text-xs leading-relaxed text-zinc-300">{CLAUDE_HOOK}</pre>
+            <CopyButton text={CLAUDE_HOOK} />
+          </div>
+          <p className="mt-2 text-xs text-zinc-500">
+            Keep the key out of files you commit. If your project&apos;s settings file is shared, use the one in your
+            home folder instead.
+          </p>
+        </details>
       </section>
+
 
       <section id="billing" className="mt-10 min-w-0 scroll-mt-8 border-t border-zinc-800 pt-6">
         <h2 className="text-lg font-semibold">Plans and billing</h2>

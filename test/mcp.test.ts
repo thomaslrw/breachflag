@@ -98,3 +98,12 @@ test("MCP: pre-merge check runs locally and compares with known issues", async (
   assert.doesNotMatch(text, /breach plan/);
   assert.match(text, /including the AI review, automatically/);
 });
+
+test("status line reads the repository from any GitHub remote", async () => {
+  const { repoFromRemote } = await import("../src/lib/mcp/tools");
+  assert.equal(repoFromRemote("https://github.com/acme/shop.git"), "acme/shop");
+  assert.equal(repoFromRemote("git@github.com:acme/shop.git"), "acme/shop");
+  assert.equal(repoFromRemote("https://github.com/acme/my.app"), "acme/my.app");
+  assert.equal(repoFromRemote("https://gitlab.com/acme/shop.git"), null);
+  assert.equal(repoFromRemote(""), null);
+});

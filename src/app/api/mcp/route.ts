@@ -1,6 +1,5 @@
-import { createAdminClient } from "@/lib/supabase/admin";
 import { error, handle, type RpcRequest } from "@/lib/mcp/rpc";
-import { hashToken } from "@/lib/mcp/tokens";
+import { userForKey as userFor } from "@/lib/mcp/auth";
 
 // BreachFlag MCP server (Streamable HTTP, stateless, JSON responses).
 // Connect with a key from Settings: Authorization: Bearer bf_...
@@ -8,17 +7,6 @@ import { hashToken } from "@/lib/mcp/tokens";
 // needed, then hands the agent the free quick check (npx breachflag).
 
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
-
-async function userFor(req: Request): Promise<string | null> {
-  const auth = req.headers.get("authorization") ?? "";
-  const token = auth.match(/^Bearer\s+(bf_[A-Za-z0-9_-]{20,})$/)?.[1];
-  if (!token) return null;
-  const db = createAdminClient();
-  const { data } = await db.from("api_tokens").select("id, user_id").eq("token_hash", hashToken(token)).maybeSingle();
-  if (!data) return null;
-  await db.from("api_tokens").update({ last_used_at: new Date().toISOString() }).eq("id", data.id);
-  return data.user_id as string;
-}
 
 export async function POST(req: Request) {
   const hasKey = Boolean(req.headers.get("authorization"));
