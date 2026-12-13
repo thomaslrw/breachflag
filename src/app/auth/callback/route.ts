@@ -2,6 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { BUSINESS } from "@/lib/business";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { captureServerEvent } from "@/lib/posthog-server";
+import { serverLog } from "@/lib/posthog-logs";
 
 // GitHub sign-in lands here with a one-time code.
 export async function GET(request: NextRequest) {
@@ -13,8 +15,11 @@ export async function GET(request: NextRequest) {
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
       await recordTermsAgreement(data.user).catch(() => undefined);
+      if (data.user) await captureServerEvent(data.user.id, "user_signed_in", { provider: "github" });
+      serverLog("info", "Sign-in completed", { route: "/auth/callback", provider: "github" });
       return NextResponse.redirect(`${origin}/dashboard/start`);
     }
+    serverLog("warn", "Sign-in code exchange failed", { route: "/auth/callback" });
   }
 
   return NextResponse.redirect(`${origin}/login?error=link`);

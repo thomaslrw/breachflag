@@ -10,6 +10,7 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { aiJson } from "@/ai/chat";
+import { newAiTraceId } from "@/ai/observability";
 import { AREAS } from "@/lib/areas";
 import { FEEDS, trustedHost, type FeedSource } from "@/lib/regulations/sources";
 import { isRecent, mainText, parseFeed, type FeedItem } from "@/lib/regulations/feed";
@@ -75,6 +76,8 @@ export async function runRegulationUpdates(db: SupabaseClient, opts: Opts = {}):
   const items = (await readFeeds(f, now)).filter((i) => !knownUrls.has(i.url));
   let publishedCount = 0;
   let held = 0;
+  // AI Observability: this run is one session. Picking is one trace, and each change's draft and fact check share a trace.
+  const sessionId = `regulation-run-${now.toISOString()}`;
 
   if (items.some((i) => i.source.official)) {
     const list = items
@@ -92,10 +95,11 @@ export async function runRegulationUpdates(db: SupabaseClient, opts: Opts = {}):
         'Reply with JSON only: {"changes":[{"headline":"short","item_ids":[1,4]}]}. At most 5 changes. Return {"changes":[]} if none qualify.',
       ].join("\n"),
       `<known_titles>\n${knownTitles.join("\n") || "(none)"}\n</known_titles>\n\n<items>\n${list}\n</items>`,
-      { fetch: f, env },
+      { fetch: f, env, trace: { name: "regulation_pick_changes", sessionId } },
     );
 
     for (const change of (pick?.changes ?? []).slice(0, MAX_CHANGES)) {
+      const traceId = newAiTraceId();
       const chosen = [...new Set((change.item_ids ?? []).filter((n) => Number.isInteger(n) && n >= 1 && n <= items.length))].map((n) => items[n - 1]);
       // Official first, then one item per publisher.
       const byPublisher = new Map<string, Item>();
@@ -132,7 +136,7 @@ export async function runRegulationUpdates(db: SupabaseClient, opts: Opts = {}):
           'Reply with JSON only: {"relevant":true,"title":"","summary":"","region":"","areas":["PRV"],"effective_on":null}',
         ].join("\n"),
         docs,
-        { fetch: f, env },
+        { fetch: f, env, trace: { name: "regulation_draft_entry", traceId, sessionId } },
       );
       if (!draft?.relevant || !draft.title || !draft.summary) continue;
 
@@ -150,7 +154,7 @@ export async function runRegulationUpdates(db: SupabaseClient, opts: Opts = {}):
           'Reply with JSON only: {"claims":[{"claim":"","supported_by":[1,2]}],"all_supported":true}',
         ].join("\n"),
         `<entry>\nTitle: ${title}\nSummary: ${summary}\nTakes effect: ${effective ?? "not stated"}\n</entry>\n\n${docs}`,
-        { fetch: f, env },
+        { fetch: f, env, trace: { name: "regulation_fact_check", traceId, sessionId } },
       );
 
       const verdict = pre.ok ? crossCheck(sources, judgeClaims(check, sources)) : pre;

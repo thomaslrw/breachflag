@@ -5,6 +5,12 @@ import { CHECK_GUIDES } from "./src/lib/check-guides";
 // and connections from. Next.js and the theme use small inline scripts and
 // styles, so those are allowed; everything else is limited to BreachFlag
 // itself, Sentry (error reports) and GitHub avatars. Development needs eval.
+// PostHog goes through the /ingest rewrite below, so 'self' already covers its script and connect needs;
+// session replay's worker needs blob:.
+// Proxy to the region in NEXT_PUBLIC_POSTHOG_HOST: us.i.posthog.com or eu.i.posthog.com
+const posthogApiHost = new URL(process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com").hostname;
+const posthogAssetHost = posthogApiHost.replace(".i.posthog.com", "-assets.i.posthog.com");
+
 const CSP = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
@@ -12,7 +18,7 @@ const CSP = [
   "img-src 'self' data: blob: https://avatars.githubusercontent.com",
   "font-src 'self'",
   "connect-src 'self' https://*.ingest.de.sentry.io https://*.ingest.sentry.io https://*.supabase.co wss://*.supabase.co",
-  "worker-src 'self'",
+  "worker-src 'self' blob:",
   "manifest-src 'self'",
   "frame-src 'none'",
   "frame-ancestors 'none'",
@@ -44,8 +50,16 @@ const nextConfig: NextConfig = {
     );
   },
   async rewrites() {
-    return [{ source: "/.well-known/security.txt", destination: "/api/security-txt" }];
+    return [
+      { source: "/.well-known/security.txt", destination: "/api/security-txt" },
+      // PostHog reverse proxy (ad blockers drop requests to PostHog's own domain).
+      { source: "/ingest/static/:path*", destination: `https://${posthogAssetHost}/static/:path*` },
+      { source: "/ingest/array/:path*", destination: `https://${posthogAssetHost}/array/:path*` },
+      { source: "/ingest/:path*", destination: `https://${posthogApiHost}/:path*` },
+    ];
   },
+  // Required for PostHog's trailing-slash API requests.
+  skipTrailingSlashRedirect: true,
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

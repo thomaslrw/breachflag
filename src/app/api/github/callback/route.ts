@@ -7,6 +7,7 @@ import { canScan } from "@/lib/billing";
 import { inCustomerView } from "@/lib/customer-view";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { captureServerEvent } from "@/lib/posthog-server";
 import { startWantedScan } from "@/lib/start-wanted";
 import { cleanPlan, cleanRepo, WANTED_PLAN_COOKIE, WANTED_REPO_COOKIE } from "@/lib/wanted-repo";
 
@@ -76,6 +77,7 @@ export async function GET(request: NextRequest) {
     suspended_at: installation.suspended_at,
   });
   if (error) return done("error");
+  await captureServerEvent(user.id, "github_installation_connected");
 
   // They came to scan a particular repository and shared it: start that one.
   if (wanted) {
