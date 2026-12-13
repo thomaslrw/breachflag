@@ -269,7 +269,7 @@ export default function Home() {
               <ul className="mt-6 space-y-4 sm:mt-8">
                 {LIVE_OUTCOMES.map((o) => (
                   <li key={o.title} className="flex gap-3">
-                    <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-red-600" />
+                    <span aria-hidden="true" className="beacon mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-red-600" />
                     <div>
                       <h3 className="font-semibold">{o.title}</h3>
                       <p className="mt-0.5 text-sm leading-relaxed text-zinc-400 sm:text-base">{o.text}</p>
@@ -278,7 +278,7 @@ export default function Home() {
                 ))}
               </ul>
             </div>
-            <figure className="glass rounded-2xl p-4 sm:p-6" aria-label="Example live test result">
+            <figure className="scan-sweep glass rounded-2xl p-4 sm:p-6" aria-label="Example live test result">
               <figcaption className="flex items-center justify-between gap-3 text-xs text-zinc-500">
                 <span>Live test, logged out</span>
                 <span>Example</span>
@@ -329,7 +329,7 @@ export default function Home() {
                 <ul className="mt-4 space-y-1.5 text-sm sm:mt-5 sm:space-y-2 sm:text-base">
                   {EXAMPLES[pillar.id].map((item, i) => (
                     <li key={item} className={`flex gap-2.5 leading-snug ${i > 3 ? "max-sm:hidden" : ""}`}>
-                      <span aria-hidden="true" className="mt-[0.5rem] h-1.5 w-1.5 shrink-0 rounded-full bg-red-600" />
+                      <span aria-hidden="true" className="beacon mt-[0.5rem] h-1.5 w-1.5 shrink-0 rounded-full bg-red-600" />
                       {item}
                     </li>
                   ))}
@@ -376,7 +376,7 @@ export default function Home() {
               <li key={step.title} className="flex gap-4 md:block">
                 <span
                   aria-hidden="true"
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-red-600/70 text-sm font-semibold text-red-500 md:h-10 md:w-10 md:text-lg"
+                  className="step-glow flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-red-600/70 text-sm font-semibold text-red-500 md:h-10 md:w-10 md:text-lg"
                 >
                   {i + 1}
                 </span>
@@ -412,7 +412,7 @@ export default function Home() {
                 <li key={step.title} className="flex gap-4">
                   <span
                     aria-hidden="true"
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-red-600/70 text-sm font-semibold text-red-500"
+                    className="step-glow flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-red-600/70 text-sm font-semibold text-red-500"
                   >
                     {i + 1}
                   </span>

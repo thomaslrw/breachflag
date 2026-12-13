@@ -14,7 +14,7 @@ export async function RuleBanner() {
           href="/rule-changes"
           className="mx-auto flex max-w-[90rem] items-center justify-center gap-2 px-4 py-2 text-center text-xs text-zinc-300 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 sm:text-sm"
         >
-          <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-red-600" />
+          <span aria-hidden="true" className="beacon h-1.5 w-1.5 shrink-0 rounded-full bg-red-600" />
           <span className="min-w-0 truncate">
             <span className="font-semibold text-white">Rule changes:</span> we check for new privacy, AI and app store rules every day
           </span>
@@ -33,7 +33,7 @@ export async function RuleBanner() {
         href={`/rule-changes#${item.slug}`}
         className="mx-auto flex max-w-[90rem] items-center justify-center gap-2 px-4 py-2 text-center text-xs text-zinc-300 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 sm:text-sm"
       >
-        <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-red-600" />
+        <span aria-hidden="true" className="beacon h-1.5 w-1.5 shrink-0 rounded-full bg-red-600" />
         <span className="min-w-0 truncate">
           <span className="font-semibold text-white">{kind === "upcoming" ? "Coming up:" : "New rule change:"}</span> {item.title}
           {!dated && <span className="text-zinc-500"> · {when}</span>}

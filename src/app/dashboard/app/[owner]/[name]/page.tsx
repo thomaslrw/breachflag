@@ -89,7 +89,7 @@ async function Overview({ params }: { params: AppParams }) {
       </PageHeader>
 
       {/* At a glance: am I OK? */}
-      <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl px-4 py-3 text-sm glass">
+      <p className={`mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl px-4 py-3 text-sm glass ${watched ? "scan-sweep-x" : ""}`}>
         {latest ? (
           open.length ? (
             <span className="font-medium text-zinc-100">
@@ -112,9 +112,8 @@ async function Overview({ params }: { params: AppParams }) {
         <span aria-hidden="true" className="text-zinc-700">·</span>
         {watched ? (
           <span className="flex items-center gap-1.5 text-zinc-300">
-            <span aria-hidden="true" className="relative flex h-1.5 w-1.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500 opacity-75 motion-reduce:hidden" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-red-600" />
+            <span aria-hidden="true" className="radar h-1.5 w-1.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-red-600" />
             </span>
             Monitoring on: checked daily and on every code change
           </span>

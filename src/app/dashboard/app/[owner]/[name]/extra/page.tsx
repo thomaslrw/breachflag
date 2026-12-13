@@ -152,7 +152,7 @@ async function ExtraChecks({ params }: { params: AppParams }) {
             <ul className="mt-3 space-y-1 text-sm text-zinc-400">
               {e.unlocks.map((u) => (
                 <li key={u} className="flex gap-2">
-                  <span aria-hidden="true" className="mt-[0.45rem] h-1 w-1 shrink-0 rounded-full bg-red-600" />
+                  <span aria-hidden="true" className="beacon mt-[0.45rem] h-1 w-1 shrink-0 rounded-full bg-red-600" />
                   {u}
                 </li>
               ))}

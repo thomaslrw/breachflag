@@ -233,7 +233,7 @@ async function Results({ params }: { params: Promise<{ id: string }> }) {
           <ul className="mt-3 space-y-3">
             {spots.map((s) => (
               <li key={s.lead} className="flex gap-2 text-zinc-200">
-                <span className="mt-2 size-1.5 shrink-0 rounded-full bg-red-500" aria-hidden="true" />
+                <span className="beacon mt-2 size-1.5 shrink-0 rounded-full bg-red-500" aria-hidden="true" />
                 <span>
                   <strong className="text-white">{s.lead}</strong> {s.text}
                 </span>

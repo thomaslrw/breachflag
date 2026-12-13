@@ -50,6 +50,158 @@ body {
   }
 }
 
+/* ---------- Alive: the page is a scanner, so it moves like one ----------
+   All of it stops for people who ask their device for less motion. */
+
+/* Red dots pulse like beacons. Neighbouring dots are offset so they don't blink in step. */
+@keyframes beacon {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 rgb(220 38 38 / 0.6);
+  }
+  50% {
+    opacity: 0.55;
+    box-shadow: 0 0 0 4px rgb(220 38 38 / 0);
+  }
+}
+.beacon {
+  animation: beacon 2.4s ease-in-out infinite;
+}
+li:nth-child(3n + 2) .beacon {
+  animation-delay: 0.8s;
+}
+li:nth-child(3n + 3) .beacon {
+  animation-delay: 1.6s;
+}
+
+/* The logo's three chevrons light up back to front, like a road sign arrow. */
+@keyframes chevron-flow {
+  0%,
+  60%,
+  100% {
+    opacity: var(--rest, 0.35);
+  }
+  20% {
+    opacity: 1;
+  }
+}
+.chevron-flow {
+  animation: chevron-flow 2.2s ease-in-out infinite;
+}
+
+/* Step numbers breathe a soft red glow, one after another. */
+@keyframes step-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(220 38 38 / 0);
+    border-color: rgb(220 38 38 / 0.7);
+  }
+  50% {
+    box-shadow: 0 0 14px 1px rgb(220 38 38 / 0.45);
+    border-color: rgb(239 68 68 / 1);
+  }
+}
+.step-glow {
+  animation: step-glow 3s ease-in-out infinite;
+}
+li:nth-child(2) .step-glow {
+  animation-delay: 1s;
+}
+li:nth-child(3) .step-glow {
+  animation-delay: 2s;
+}
+
+/* A faint radar line that sweeps down a panel, as if it's being scanned. */
+@keyframes scan-sweep {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(100%);
+  }
+}
+.scan-sweep {
+  position: relative;
+  overflow: hidden;
+}
+.scan-sweep::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent 0%, rgb(220 38 38 / 0) 40%, rgb(220 38 38 / 0.08) 49%, rgb(239 68 68 / 0.35) 50%, transparent 51%);
+  animation: scan-sweep 4.5s linear infinite;
+}
+
+/* The same sweep moving left to right, for wide, short bars. */
+@keyframes scan-sweep-x {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+.scan-sweep-x {
+  position: relative;
+  overflow: hidden;
+}
+.scan-sweep-x::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to right, transparent 0%, rgb(220 38 38 / 0) 70%, rgb(220 38 38 / 0.1) 97%, rgb(239 68 68 / 0.4) 99.5%, transparent 100%);
+  animation: scan-sweep-x 6s linear infinite;
+}
+
+/* Radar rings that spread out from a point, for "we're watching" moments. */
+@keyframes radar-ping {
+  0% {
+    transform: scale(0.4);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+.radar {
+  position: relative;
+  display: inline-flex;
+}
+.radar::before,
+.radar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1px solid rgb(239 68 68 / 0.8);
+  animation: radar-ping 2.4s ease-out infinite;
+}
+.radar::after {
+  animation-delay: 1.2s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beacon,
+  .chevron-flow,
+  .step-glow,
+  .scan-sweep::after,
+  .scan-sweep-x::after,
+  .radar::before,
+  .radar::after {
+    animation: none;
+  }
+  .scan-sweep::after,
+  .scan-sweep-x::after,
+  .radar::before,
+  .radar::after {
+    display: none;
+  }
+}
+
 /* ---------- Liquid glass ----------
    Glass needs something behind it to bend, so the page gets two soft glows
    fixed behind everything. Surfaces are see-through with a blur, a thin bright

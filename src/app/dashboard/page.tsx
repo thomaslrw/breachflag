@@ -370,7 +370,7 @@ function AppTable({
                 <td className="px-4 py-3">
                   {on ? (
                     <span className="flex items-center gap-1.5 text-xs text-red-500">
-                      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-red-600" />
+                      <span aria-hidden="true" className="beacon h-1.5 w-1.5 rounded-full bg-red-600" />
                       On
                     </span>
                   ) : (

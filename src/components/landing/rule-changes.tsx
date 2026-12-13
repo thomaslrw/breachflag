@@ -24,7 +24,7 @@ export async function RecentRuleChanges() {
         ) : (
           <div className="glass mt-12 rounded-2xl p-6 sm:p-8">
             <p className="flex items-center gap-2 font-semibold">
-              <span aria-hidden="true" className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-600" />
+              <span aria-hidden="true" className="beacon h-1.5 w-1.5 rounded-full bg-red-600" />
               No new changes right now
             </p>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-400">
