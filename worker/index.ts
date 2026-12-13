@@ -10,6 +10,7 @@ import { queueDailyScans } from "./watch";
 import { sendWeeklyEmails } from "./notify";
 import { runRegulationUpdates } from "./regulations";
 import { KEEP_DAYS } from "@/lib/quick-results";
+import { getPostHogServer } from "@/lib/posthog-server";
 
 // Error tracking with Sentry. Only unexpected errors are sent,
 // tagged with the scan id, never repository contents.
@@ -129,6 +130,8 @@ async function main() {
   }
   log("scan server stopped");
   await Sentry.flush(2000);
+  // Send any queued PostHog AI Observability events before the process exits.
+  await getPostHogServer()?.shutdown(2000).catch(() => {});
 }
 
 for (const signal of ["SIGTERM", "SIGINT"] as const) {

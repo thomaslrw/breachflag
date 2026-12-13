@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import posthog from "posthog-js";
 
 const BUTTON =
   "rounded-lg px-4 py-2 text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 focus-visible:ring-offset-black";
@@ -29,6 +30,7 @@ export function FixPanel({
   async function copy() {
     try {
       await navigator.clipboard.writeText(prompt);
+      if (posthog.__loaded) posthog.capture("fix_prompt_copied", { issue_count: count, surface: "fix_panel" });
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     } catch {
@@ -97,6 +99,7 @@ export function FixPromptPreview({ prompt, count }: { prompt: string; count: num
   async function copy() {
     try {
       await navigator.clipboard.writeText(prompt);
+      if (posthog.__loaded) posthog.capture("fix_prompt_copied", { issue_count: count, surface: "results_preview" });
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     } catch {

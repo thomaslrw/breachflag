@@ -25,6 +25,7 @@ import { verifySite } from "@/lib/site-verify";
 import { hostIsPublic, normaliseSiteUrl } from "@/lib/url-safety";
 import { randomBytes } from "node:crypto";
 import { createClient } from "@/lib/supabase/server";
+import { captureServerEvent } from "@/lib/posthog-server";
 import { monitoringCheckoutUrl } from "@/lib/checkout";
 import { DISMISS_REASONS } from "@/lib/dismiss-reasons";
 import { CUSTOMER_VIEW_COOKIE, customerViewReady, inCustomerView } from "@/lib/customer-view";
@@ -71,6 +72,7 @@ export async function startFreeScan(formData: FormData) {
 
   const scanId = await queueScan(admin, { userId: user.id, installationId, repo, trigger: "free" });
   if (!scanId) redirect("/dashboard?scan=error");
+  await captureServerEvent(user.id, "scan_started", { trigger: "free" });
   redirect(`/dashboard/scans/${scanId}`);
 }
 
@@ -104,6 +106,7 @@ export async function startScan(formData: FormData) {
     repo,
   });
   if (!scanId) redirect("/dashboard?scan=error");
+  await captureServerEvent(user.id, "scan_started", { trigger: "monitoring" });
   redirect(`/dashboard/scans/${scanId}`);
 }
 
@@ -149,6 +152,10 @@ export async function dismissIssue(formData: FormData) {
       { user_id: user.id, repo, check_id: checkId, file, reason: DISMISS_REASONS.includes(reason) ? reason : null },
       { onConflict: "user_id,repo,check_id,file" },
     );
+  await captureServerEvent(user.id, "issue_dismissed", {
+    check_id: checkId,
+    reason: DISMISS_REASONS.includes(reason) ? reason : null,
+  });
   revalidatePath("/dashboard/app", "layout");
 }
 
@@ -206,6 +213,7 @@ export async function deleteAccount(formData: FormData) {
 
   const { error } = await admin.auth.admin.deleteUser(user.id);
   if (error) redirect("/dashboard/settings?error=delete");
+  await captureServerEvent(user.id, "account_deleted");
   await supabase.auth.signOut();
   redirect("/?deleted=1");
 }
@@ -280,6 +288,7 @@ export async function checkSite(formData: FormData) {
   const ok = await verifySite(site.url as string, site.token as string);
   if (!ok) redirect(sitePage(repo, "notfound"));
   await createAdminClient().from("sites").update({ verified_at: new Date().toISOString() }).eq("id", site.id);
+  await captureServerEvent(user.id, "site_verified");
   redirect(sitePage(repo, "verified"));
 }
 
@@ -325,6 +334,7 @@ export async function startCheckout(formData: FormData) {
     chosenCurrency: chosen,
     test,
   });
+  if (url) await captureServerEvent(user.id, "monitoring_checkout_started", { plan, test_mode: test });
   redirect(url ?? `/dashboard/buy?repo=${encodeURIComponent(repo)}&error=checkout`);
 }
 
@@ -350,6 +360,7 @@ export async function addToProtection(formData: FormData) {
     ok = false;
   }
   if (!ok) redirect(`/dashboard/buy?repo=${encodeURIComponent(repo)}&error=add`);
+  await captureServerEvent(user.id, "app_added_to_monitoring", { plan: bundle.plan, apps_after: bundle.repos.length + 1 });
   if (user.email) {
     const mail = addedAppEmail({ repo, bundle, appsAfter: bundle.repos.length + 1, site: await origin() });
     await sendEmail(user.email, mail.subject, mail.text);
@@ -372,6 +383,7 @@ export async function stopProtecting(formData: FormData) {
   } catch {
     result = "error";
   }
+  if (result !== "error" && result !== "none") await captureServerEvent(user.id, "app_monitoring_stopped", { outcome: result });
   revalidatePath("/dashboard", "layout");
   redirect(`/dashboard/settings?billing=${result === "none" ? "error" : result}#billing`);
 }

@@ -6,6 +6,7 @@ import { connectionsConfigured, encrypt } from "@/lib/crypto";
 import { listInstallationRepos } from "@/lib/github/app";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { captureServerEvent } from "@/lib/posthog-server";
 
 // Saves or removes an optional read-only connection for one app. Only
 // read-only key types are accepted: Supabase scoped tokens and Stripe
@@ -48,6 +49,7 @@ export async function saveConnection(formData: FormData) {
   const { error } = await createAdminClient()
     .from("provider_connections")
     .upsert({ user_id: user.id, repo, provider, secret_enc: encrypt(secret), meta, last_error: null }, { onConflict: "user_id,repo,provider" });
+  if (!error) await captureServerEvent(user.id, "connection_added", { provider });
   back(repo, error ? "error" : `added-${provider}`);
 }
 
