@@ -42,6 +42,7 @@ type Scan = {
     profile?: AppProfile;
     mobile?: boolean;
     error?: string;
+    ai?: { at?: string; limited?: boolean } | null;
   } | null;
 };
 
@@ -375,6 +376,12 @@ function ScopeNote({ scan }: { scan: Scan }) {
         {vendors.length > 0 ? ` Services found in your code: ${vendors.join(", ")}.` : ""}
       </p>
       {live?.note && <p className="rounded-lg bg-zinc-900 p-3 text-zinc-300">{live.note}</p>}
+      {scan.summary?.ai?.limited && (
+        <p className="rounded-lg bg-zinc-900 p-3 text-zinc-300">
+          Every rule-based check ran on your latest code. The AI review is from earlier today, because
+          Scan again can start up to 5 fresh AI reviews in 24 hours. Fresh reviews are available again within a day.
+        </p>
+      )}
       {!live && (
         <p>
           <Link

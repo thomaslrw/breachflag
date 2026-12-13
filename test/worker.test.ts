@@ -50,4 +50,6 @@ test("worker: reuses the AI review only when it's safe and saves money", async (
   assert.equal(reuseAiReview({ trigger: "push", sameInput: false, ageMs: 3 * 3600_000 }), true, "busy merges: at most one review a day");
   assert.equal(reuseAiReview({ trigger: "push", sameInput: false, ageMs: 2 * day }), false);
   assert.equal(reuseAiReview({ trigger: "daily", sameInput: true, ageMs: 8 * day }), false, "re-run weekly so rule updates apply");
+  assert.equal(reuseAiReview({ trigger: "manual", sameInput: false, ageMs: 60_000, freshToday: 4 }), false, "Scan again under the daily limit: fresh review");
+  assert.equal(reuseAiReview({ trigger: "manual", sameInput: false, ageMs: 60_000, freshToday: 5 }), true, "Scan again past the daily limit: reuse");
 });

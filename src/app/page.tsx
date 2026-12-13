@@ -180,7 +180,7 @@ export default function Home() {
                   <p className="mt-1 text-sm text-zinc-400">Link your app to GitHub, then run the full scan.</p>
                   <Link
                     href="/login?guide=open"
-                    className="mt-3 inline-flex items-center rounded-lg border border-red-600 px-5 py-3 text-base font-medium text-zinc-100 hover:bg-red-950/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
+                    className="mt-3 inline-flex items-center rounded-lg border border-zinc-700 px-5 py-3 text-base font-medium text-zinc-100 hover:bg-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
                   >
                     Set up in 3 steps
                   </Link>

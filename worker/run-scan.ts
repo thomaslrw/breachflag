@@ -230,7 +230,7 @@ export async function runScan(
       tally: tally(results),
       profile,
       builders: result.builders,
-      ai: ai.at ? { at: ai.at, ran: ai.ran, model: ai.model, input: ai.input } : null,
+      ai: ai.at ? { at: ai.at, ran: ai.ran, model: ai.model, input: ai.input, ...(ai.limited ? { limited: true } : {}) } : null,
       trigger,
       newIssues: fresh.count,
       changes: changes.previousScanId ? { new: changes.new.slice(0, 50), resolved: changes.resolved.slice(0, 50), worse: changes.worse.slice(0, 50) } : null,
@@ -310,7 +310,12 @@ async function liveCheck(
   }
 }
 
-type AiOutcome = { findings: Finding[]; ran: string[]; at?: string; model?: string; input?: string };
+type AiOutcome = { findings: Finding[]; ran: string[]; at?: string; model?: string; input?: string; limited?: boolean };
+
+// Most fresh AI reviews "Scan again" can start for one app in 24 hours. After
+// that, Scan again still runs every rule-based check and reuses the latest AI
+// review, so one very busy user can't run up the AI bill.
+export const MANUAL_AI_REVIEWS_PER_DAY = 5;
 
 /** A fingerprint of everything the AI review reads, to tell when it's worth running again. */
 export function aiInputHash(pack: string, liveText?: string): string {
@@ -323,9 +328,31 @@ export function aiInputHash(pack: string, liveText?: string): string {
  * - an automatic scan (a merge or the daily check) within a day of the last review.
  * "Scan again" with changed code always gets a fresh review.
  */
-export function reuseAiReview(o: { trigger: string; sameInput: boolean; ageMs: number }): boolean {
+export function reuseAiReview(o: { trigger: string; sameInput: boolean; ageMs: number; freshToday?: number }): boolean {
   if (o.sameInput && o.ageMs < 7 * 24 * 3600_000) return true;
+  if (o.trigger === "manual" && (o.freshToday ?? 0) >= MANUAL_AI_REVIEWS_PER_DAY) return true;
   return o.trigger !== "manual" && o.ageMs < 24 * 3600_000;
+}
+
+/**
+ * How many fresh AI reviews this app had in the last 24 hours. A reused review
+ * keeps the time it first ran, so each distinct time is one review we paid for.
+ */
+async function freshAiReviewsToday(db: SupabaseClient, scan: ScanRow): Promise<number> {
+  const since = Date.now() - 24 * 3600_000;
+  const { data } = await db
+    .from("scans")
+    .select("summary")
+    .eq("user_id", scan.user_id)
+    .eq("target", scan.target)
+    .eq("status", "done")
+    .gte("created_at", new Date(since).toISOString());
+  const times = new Set<string>();
+  for (const row of data ?? []) {
+    const at = (row.summary as { ai?: { at?: string } } | null)?.ai?.at;
+    if (at && new Date(at).getTime() >= since) times.add(at);
+  }
+  return times.size;
 }
 
 async function aiReview(
@@ -349,7 +376,11 @@ async function aiReview(
   const prevAi = (prev?.summary as { ai?: { at: string; ran: string[]; model?: string; input?: string } } | null)?.ai;
   if (prev && prevAi) {
     const ageMs = Date.now() - new Date(prevAi.at).getTime();
-    if (reuseAiReview({ trigger: scan.summary?.trigger ?? "manual", sameInput: prevAi.input === input, ageMs })) {
+    const trigger = scan.summary?.trigger ?? "manual";
+    const sameInput = prevAi.input === input;
+    const freshToday = trigger === "manual" && !sameInput ? await freshAiReviewsToday(db, scan) : 0;
+    if (reuseAiReview({ trigger, sameInput, ageMs, freshToday })) {
+      const limited = trigger === "manual" && !sameInput && freshToday >= MANUAL_AI_REVIEWS_PER_DAY;
       const { data: rows } = await db
         .from("findings")
         .select("check_id, severity, title, detail, fix, evidence")
@@ -365,7 +396,7 @@ async function aiReview(
         evidence: (r.evidence as { excerpt?: string } | null)?.excerpt ?? undefined,
       }));
       // Keep the original input fingerprint, so the next comparison is with what the AI actually read.
-      return { findings, ran: prevAi.ran, at: prevAi.at, model: prevAi.model, input: prevAi.input };
+      return { findings, ran: prevAi.ran, at: prevAi.at, model: prevAi.model, input: prevAi.input, limited };
     }
   }
   const r = await runAiReview(pack, profile, { liveText }).catch(() => ({ findings: [], ran: [] as string[] }));
