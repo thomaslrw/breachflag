@@ -184,6 +184,28 @@ function listWords(items: string[]): string {
   return items.length <= 1 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 }
 
+/** The Supabase address and public key a site sends to every visitor, if it uses Supabase. */
+export function supabaseCredentials(bundles: string[]): { url: string; key: string } | null {
+  const all = bundles.join("\n");
+  const url = /https:\/\/[a-z0-9]{20}\.supabase\.co/.exec(all)?.[0];
+  const key =
+    /\bsb_publishable_[A-Za-z0-9_-]{20,}/.exec(all)?.[0] ??
+    [...all.matchAll(/\beyJ[A-Za-z0-9_-]{10,}\.(eyJ[A-Za-z0-9_-]{10,})\.[A-Za-z0-9_-]{10,}/g)].find((m) => {
+      try {
+        return JSON.parse(Buffer.from(m[1], "base64url").toString()).role === "anon";
+      } catch {
+        return false;
+      }
+    })?.[0];
+  return url && key ? { url, key } : null;
+}
+
+function supabaseHeaders(key: string): Record<string, string> {
+  const headers: Record<string, string> = { apikey: key };
+  if (key.startsWith("eyJ")) headers.Authorization = `Bearer ${key}`;
+  return headers;
+}
+
 /**
  * SEC-01: tables readable with the public Supabase key. This is the test a
  * stranger could run: it uses only the key the site sends to every visitor,
@@ -196,21 +218,11 @@ export async function supabaseProbe(
   opts: ProbeOptions,
   tableHints: string[] = [],
 ): Promise<{ findings: Finding[]; ran: boolean }> {
-  const all = bundles.join("\n");
-  const url = /https:\/\/[a-z0-9]{20}\.supabase\.co/.exec(all)?.[0];
-  const key =
-    /\bsb_publishable_[A-Za-z0-9_-]{20,}/.exec(all)?.[0] ??
-    [...all.matchAll(/\beyJ[A-Za-z0-9_-]{10,}\.(eyJ[A-Za-z0-9_-]{10,})\.[A-Za-z0-9_-]{10,}/g)].find((m) => {
-      try {
-        return JSON.parse(Buffer.from(m[1], "base64url").toString()).role === "anon";
-      } catch {
-        return false;
-      }
-    })?.[0];
-  if (!url || !key) return { findings: [], ran: false };
+  const creds = supabaseCredentials(bundles);
+  if (!creds) return { findings: [], ran: false };
+  const { url, key } = creds;
 
-  const headers: Record<string, string> = { apikey: key };
-  if (key.startsWith("eyJ")) headers.Authorization = `Bearer ${key}`;
+  const headers = supabaseHeaders(key);
 
   // The database's own list of tables and their columns, when it shares it.
   const columns = new Map<string, string[]>();
@@ -273,6 +285,153 @@ export async function supabaseProbe(
       },
     ],
   };
+}
+
+/** Distinct matches of a pattern's first group, in order. */
+function names(all: string, re: RegExp, limit = 20): string[] {
+  return [...new Set([...all.matchAll(re)].map((m) => m[1]))].slice(0, limit);
+}
+
+/**
+ * SEC-13: file storage a stranger can list. Bucket names come from the site's
+ * own code (storage.from("avatars")) and the bucket list, if it's open. We ask
+ * for a list of at most 100 file names: never a file's contents, never a write.
+ */
+export async function supabaseStorageProbe(bundles: string[], opts: ProbeOptions): Promise<{ findings: Finding[]; ran: boolean }> {
+  const creds = supabaseCredentials(bundles);
+  if (!creds) return { findings: [], ran: false };
+  const headers = supabaseHeaders(creds.key);
+  const buckets = new Set(names(bundles.join("\n"), /storage\s*\.from\(\s*["'`]([A-Za-z0-9_.-]{1,63})["'`]\s*\)/g));
+  const listed = await get(`${creds.url}/storage/v1/bucket`, opts, { headers });
+  if (listed?.res.status === 200) {
+    try {
+      for (const b of JSON.parse(listed.text) as { id?: string; name?: string }[]) if (b.name ?? b.id) buckets.add(String(b.name ?? b.id));
+    } catch {
+      // keep the names from the code
+    }
+  }
+  if (buckets.size === 0) return { findings: [], ran: false };
+
+  const open: { bucket: string; files: number }[] = [];
+  for (const bucket of [...buckets].slice(0, 15)) {
+    try {
+      const res = await safeFetch(`${creds.url}/storage/v1/object/list/${encodeURIComponent(bucket)}`, {
+        method: "POST",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({ prefix: "", limit: 100, offset: 0 }),
+        allowPrivate: opts.allowPrivate,
+        timeoutMs: 8000,
+      });
+      if (!res.ok) continue;
+      const list = (await res.json().catch(() => [])) as unknown[];
+      if (Array.isArray(list) && list.length > 0) open.push({ bucket, files: list.length });
+    } catch {
+      // unreachable bucket: treat as protected
+    }
+  }
+  if (open.length === 0) return { findings: [], ran: true };
+  const count = (n: number) => (n >= 100 ? "100+ files" : `${n} file${n === 1 ? "" : "s"}`);
+  return {
+    ran: true,
+    findings: [
+      {
+        checkId: "SEC-13",
+        severity: "high",
+        title: `Anyone can list the files in your storage`,
+        detail: `We tested your live app as a logged-out stranger and could list the files in: ${open
+          .map((o) => `${o.bucket} (${count(o.files)})`)
+          .join(", ")}. We only listed file names and didn't open any files, but anyone else could browse and download them.`,
+        fix: "In Supabase Storage, add policies so only signed-in owners can list and read their own files. If a bucket is meant to be public (like product images), keep it public but stop it being listed.",
+        file: `${creds.url}/storage/v1/`,
+      },
+    ],
+  };
+}
+
+/** The Firebase project settings a site sends to every visitor, if it uses Firebase. */
+export function firebaseConfig(bundles: string[]): { projectId: string; apiKey?: string; databaseURL?: string; storageBucket?: string } | null {
+  const all = bundles.join("\n");
+  const pick = (k: string) => new RegExp(`["']?${k}["']?\\s*:\\s*["'\`]([^"'\`\\s]{3,200})["'\`]`).exec(all)?.[1];
+  const projectId = pick("projectId");
+  if (!projectId || !/^[a-z0-9-]{4,40}$/.test(projectId) || !/firebase|firestore/i.test(all)) return null;
+  const databaseURL = pick("databaseURL");
+  const storageBucket = pick("storageBucket");
+  return {
+    projectId,
+    apiKey: pick("apiKey"),
+    databaseURL: databaseURL && /^https:\/\/[a-z0-9-]+(-default-rtdb)?\.(firebaseio\.com|[a-z0-9-]+\.firebasedatabase\.app)\/?$/.test(databaseURL) ? databaseURL.replace(/\/$/, "") : undefined,
+    storageBucket: storageBucket && /^[a-z0-9.-]+\.(appspot\.com|firebasestorage\.app)$/.test(storageBucket) ? storageBucket : undefined,
+  };
+}
+
+/**
+ * DAT-13 and SEC-13 for Firebase: data a stranger can read. Realtime Database
+ * asks for top-level key names only (shallow), Firestore asks for one document's
+ * name with no fields, and Storage asks for one file name. Nothing is changed
+ * and no records are downloaded.
+ */
+export async function firebaseProbe(bundles: string[], opts: ProbeOptions): Promise<{ findings: Finding[]; ran: boolean }> {
+  const cfg = firebaseConfig(bundles);
+  if (!cfg) return { findings: [], ran: false };
+  const findings: Finding[] = [];
+  const keyParam = cfg.apiKey && /^AIza[0-9A-Za-z_-]{30,}$/.test(cfg.apiKey) ? `&key=${cfg.apiKey}` : "";
+
+  // Realtime Database: the top-level names, never the data under them.
+  if (cfg.databaseURL) {
+    const res = await get(`${cfg.databaseURL}/.json?shallow=true`, opts);
+    if (res?.res.status === 200 && res.text.trim() !== "null") {
+      let keys: string[] = [];
+      try {
+        keys = Object.keys(JSON.parse(res.text) as object).slice(0, 8);
+      } catch {
+        // not JSON: leave it
+      }
+      if (keys.length)
+        findings.push({
+          checkId: "DAT-13",
+          severity: "high",
+          title: "Anyone can read your Firebase Realtime Database",
+          detail: `We tested your live app as a logged-out stranger and the database answered with its contents. We only asked for the top-level names (${keys.join(", ")}) and didn't download any records, but anyone else could.`,
+          fix: "In the Firebase console, open Realtime Database rules and replace any \".read\": true with rules that only let signed-in users read their own data.",
+          file: cfg.databaseURL,
+        });
+    }
+  }
+
+  // Firestore: collections named in the code, one document name each, no fields.
+  const collections = names(bundles.join("\n"), /collection(?:Group)?\(\s*(?:[A-Za-z_$][\w$]*\s*,\s*)?["'`]([A-Za-z0-9_-]{1,60})["'`]/g, 15);
+  const openCollections: string[] = [];
+  for (const c of collections) {
+    const res = await get(
+      `https://firestore.googleapis.com/v1/projects/${cfg.projectId}/databases/(default)/documents/${encodeURIComponent(c)}?pageSize=1&mask.fieldPaths=__name__${keyParam}`,
+      opts,
+    );
+    if (res?.res.status === 200 && /"documents"\s*:\s*\[/.test(res.text)) openCollections.push(c);
+  }
+  if (openCollections.length)
+    findings.push({
+      checkId: "DAT-13",
+      severity: "high",
+      title: "Anyone can read your Firestore data",
+      detail: `We tested your live app as a logged-out stranger and could read documents in: ${openCollections.join(", ")}. We only asked for document names, with no fields, but anyone else could read everything in them.`,
+      fix: "In the Firebase console, open Firestore rules. Remove any allow read: if true (or test-mode rules) and only let signed-in users read their own documents.",
+      file: `firestore/${cfg.projectId}`,
+    });
+
+  // Storage: one file name.
+  if (cfg.storageBucket) {
+    const res = await get(`https://firebasestorage.googleapis.com/v0/b/${cfg.storageBucket}/o?maxResults=1`, opts);
+    if (res?.res.status === 200 && /"items"\s*:\s*\[\s*\{/.test(res.text))
+      findings.push({
+        checkId: "SEC-13",
+        severity: "high",
+        title: "Anyone can list the files in your Firebase Storage",
+        detail: "We tested your live app as a logged-out stranger and could list files in your storage bucket. We only asked for one file name, but anyone else could browse and download them.",
+        fix: "In the Firebase console, open Storage rules and only let signed-in users list and read their own files.",
+        file: `gs://${cfg.storageBucket}`,
+      });
+  }
+  return { findings, ran: true };
 }
 
 /** MKT-14: SPF and DMARC on the customer's own domain, if it receives email. */

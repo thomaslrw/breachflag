@@ -1,7 +1,7 @@
 import { chromium } from "playwright";
 import { secretsCheck } from "@/scanner/checks/secrets";
 import type { Finding, RepoContext } from "@/scanner/types";
-import { emailDnsProbe, headerAndFileProbes, sourceMapProbe, supabaseProbe, type ProbeOptions } from "./probes";
+import { emailDnsProbe, firebaseProbe, headerAndFileProbes, sourceMapProbe, supabaseProbe, supabaseStorageProbe, type ProbeOptions } from "./probes";
 import { newSafeContext, probeInteractions, visitAfterReject, visitPage, type Visit } from "./visit";
 import { legalTextCheck } from "@/scanner/checks/legal-text";
 import { billingFlowsCheck } from "@/scanner/checks/billing-flows";
@@ -448,6 +448,11 @@ export async function runLiveCheck(siteUrl: string, opts: LiveOptions = {}): Pro
     const supa = await supabaseProbe(home.bundles, opts, opts.tables);
     findings.push(...supa.findings);
     if (supa.ran && supa.findings.length === 0) passed.push("SEC-01");
+    const storage = await supabaseStorageProbe(home.bundles, opts);
+    const fire = await firebaseProbe(home.bundles, opts);
+    findings.push(...storage.findings, ...fire.findings);
+    if (storage.ran && !storage.findings.length && !fire.findings.some((f) => f.checkId === "SEC-13")) passed.push("SEC-13");
+    if (fire.ran && !fire.findings.some((f) => f.checkId === "DAT-13")) passed.push("DAT-13");
     findings.push(...(await sourceMapProbe(home.scripts.filter((s) => s.sameOrigin).map((s) => s.url), opts)));
     const cdnNoSri = home.scripts.filter((s) => !s.sameOrigin && !s.integrity && STATIC_CDN.test(hostOf(s.url)));
     if (cdnNoSri.length > 0) {

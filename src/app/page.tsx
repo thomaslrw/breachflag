@@ -92,8 +92,8 @@ const H2 = "text-3xl leading-tight font-semibold tracking-tight sm:text-4xl";
 const OPTION_LABEL = "text-base font-semibold text-zinc-900 dark:text-zinc-100";
 // The live database test, told as what it gets people.
 const LIVE_OUTCOMES = [
-  { title: "Know if your users' data is exposed", text: "See exactly what a stranger could read, like emails, phone numbers and messages, and how many rows." },
-  { title: "Catch what your code doesn't show", text: "Changed a rule in the Supabase dashboard? Your code won't show it. Your daily test will." },
+  { title: "Know if your users' data is exposed", text: "See exactly what a stranger could read, like emails, phone numbers, messages and uploaded files." },
+  { title: "Catch what your code doesn't show", text: "Changed a rule in your Supabase or Firebase dashboard? Your code won't show it. Your daily test will." },
   { title: "Close it in one prompt", text: "Paste the fix into your AI builder. The next test proves it's locked down." },
 ];
 const OPTION_CARD = "rounded-xl border border-zinc-800 bg-zinc-950/60 p-4";

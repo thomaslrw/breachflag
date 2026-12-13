@@ -131,3 +131,64 @@ test("Supabase probe falls back to the repository's table names when the list is
     globalThis.fetch = realFetch;
   }
 });
+
+test("Supabase storage probe lists file names only and reports open buckets", async () => {
+  const { supabaseStorageProbe } = await import("../src/live/probes");
+  const realFetch = globalThis.fetch;
+  const seen: { method: string; url: string; body?: string }[] = [];
+  globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+    const url = String(input);
+    seen.push({ method: init?.method ?? "GET", url, body: init?.body as string | undefined });
+    if (url.endsWith("/storage/v1/bucket")) return new Response("[]");
+    if (url.includes("/object/list/avatars")) return new Response(JSON.stringify([{ name: "a.png" }, { name: "b.png" }]));
+    if (url.includes("/object/list/private")) return new Response("[]");
+    return new Response(null, { status: 400 });
+  }) as typeof fetch;
+  try {
+    const bundle = `const u="https://abcdefghijklmnopqrst.supabase.co";const k="sb_publishable_abcdefghijklmnopqrstuvwx";s.storage.from("avatars");s.storage.from('private');`;
+    const r = await supabaseStorageProbe([bundle], { allowPrivate: true });
+    assert.equal(r.findings.length, 1);
+    assert.equal(r.findings[0].checkId, "SEC-13");
+    assert.match(r.findings[0].detail, /avatars \(2 files\)/);
+    assert.doesNotMatch(r.findings[0].detail, /private/);
+    assert.ok(seen.every((s) => s.method === "GET" || s.url.includes("/object/list/")), "only reads and file-name lists");
+    assert.ok(!seen.some((s) => /\/object\/(?!list)/.test(s.url)), "never opens a file");
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
+test("Firebase probe reads config from the site and only asks for names", async () => {
+  const { firebaseProbe, firebaseConfig } = await import("../src/live/probes");
+  const bundle = `import{initializeApp}from"firebase/app";const c={apiKey:"AIzaSyA1234567890abcdefghijklmnopqrstuv",authDomain:"demo-app.firebaseapp.com",projectId:"demo-app",databaseURL:"https://demo-app-default-rtdb.firebaseio.com",storageBucket:"demo-app.appspot.com"};getDocs(collection(db,"users"));collection(db,'posts');`;
+  assert.deepEqual(firebaseConfig([bundle]), {
+    projectId: "demo-app",
+    apiKey: "AIzaSyA1234567890abcdefghijklmnopqrstuv",
+    databaseURL: "https://demo-app-default-rtdb.firebaseio.com",
+    storageBucket: "demo-app.appspot.com",
+  });
+  assert.equal(firebaseConfig(["const projectId = 'not-firebase-at-all';"]), null);
+
+  const realFetch = globalThis.fetch;
+  const seen: string[] = [];
+  globalThis.fetch = (async (input: string | URL | Request) => {
+    const url = String(input);
+    seen.push(url);
+    if (url.includes("firebaseio.com/.json?shallow=true")) return new Response(JSON.stringify({ users: true, orders: true }));
+    if (url.includes("/documents/users")) return new Response(JSON.stringify({ documents: [{ name: "projects/demo-app/databases/(default)/documents/users/abc" }] }));
+    if (url.includes("/documents/posts")) return new Response(JSON.stringify({ error: { code: 403 } }), { status: 403 });
+    if (url.includes("firebasestorage.googleapis.com")) return new Response(JSON.stringify({ items: [] }));
+    return new Response(null, { status: 404 });
+  }) as typeof fetch;
+  try {
+    const r = await firebaseProbe([bundle], { allowPrivate: true });
+    assert.equal(r.ran, true);
+    const titles = r.findings.map((f) => f.title);
+    assert.deepEqual(titles, ["Anyone can read your Firebase Realtime Database", "Anyone can read your Firestore data"]);
+    assert.match(r.findings[0].detail, /users, orders/);
+    assert.match(r.findings[1].detail, /could read documents in: users\./);
+    assert.ok(seen.filter((u) => u.includes("firestore.googleapis.com")).every((u) => u.includes("mask.fieldPaths=__name__") && u.includes("pageSize=1")), "Firestore asks for names only");
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
