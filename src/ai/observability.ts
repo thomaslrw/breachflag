@@ -5,10 +5,10 @@ import { getPostHogServer } from "@/lib/posthog-server";
 // the OpenAI and Anthropic REST APIs with fetch, so there is no SDK wrapper to
 // swap in. Each call is recorded as an `$ai_generation` event instead.
 //
-// Prompt and completion text is captured (privacy mode off). To stop that, set
-// PRIVACY_MODE below to true, which leaves out `$ai_input` and `$ai_output_choices`.
+// Privacy mode is ON: prompts and replies hold users' code, so they never leave for PostHog.
+// Only model, tokens, cost, latency and errors are sent (no `$ai_input` or `$ai_output_choices`).
 // See https://posthog.com/docs/ai-observability/privacy-mode
-const PRIVACY_MODE = false;
+const PRIVACY_MODE = true;
 
 const BASE_URL = { openai: "https://api.openai.com/v1", anthropic: "https://api.anthropic.com/v1" } as const;
 const REQUEST_URL = { openai: `${BASE_URL.openai}/chat/completions`, anthropic: `${BASE_URL.anthropic}/messages` } as const;
