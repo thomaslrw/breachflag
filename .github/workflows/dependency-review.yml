@@ -1,0 +1,22 @@
+name: Dependency review
+
+# On every pull request, checks any package added or upgraded against known
+# vulnerabilities, and fails the check if one is high or critical.
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/dependency-review-action@v3
+        with:
+          fail-on-severity: high
+          comment-summary-in-pr: on-failure
