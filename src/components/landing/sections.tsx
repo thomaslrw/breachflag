@@ -1,0 +1,251 @@
+import Link from "next/link";
+import { CONTAINER } from "@/components/container";
+import { TermsNote } from "@/components/terms-note";
+import { CATALOG, PILLARS } from "@/lib/catalog";
+import { scanMyApp } from "@/app/login/actions";
+
+// Sections shared by the home page and /free-scan, so the two pages look and
+// read the same below their heroes.
+
+export const H2 = "text-3xl leading-tight font-semibold tracking-tight sm:text-4xl";
+
+export function GitHubButton({ full = false, label = "Connect my GitHub" }: { full?: boolean; label?: string }) {
+  return (
+    <form action={scanMyApp}>
+      <button
+        type="submit"
+        className={`${full ? "flex w-full justify-center py-3.5 text-lg" : "inline-flex"} items-center gap-2.5 rounded-lg bg-zinc-900 px-5 ${full ? "" : "py-3 text-base"} font-medium text-white hover:bg-zinc-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200 dark:focus-visible:ring-offset-zinc-950`}
+      >
+        <svg aria-hidden="true" viewBox="0 0 16 16" width="18" height="18" fill="currentColor">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
+        </svg>
+        {label}
+      </button>
+    </form>
+  );
+}
+
+// Everything BreachFlag does, for the overview under the hero.
+const CAPABILITIES = [
+  {
+    group: "Checks your code",
+    items: [
+      { title: `${CATALOG.length} checks`, text: `${PILLARS[0].count} compliance rules and ${PILLARS[1].count} security checks, every time.` },
+      { title: "Leaked keys", text: "Keys in your code, and old ones still sitting in your Git history." },
+      { title: "Risky packages", text: "Every package checked against the public vulnerability database." },
+      { title: "AI policy review", text: "Your privacy policy and terms read against what your app really does." },
+    ],
+  },
+  {
+    group: "Tests your live app",
+    items: [
+      { title: "Stranger test", text: "Whether anyone can read your database, files or Firebase data." },
+      { title: "Cookies and trackers", text: "What really loads, and whether your cookie banner works." },
+      { title: "Security and accessibility", text: "HTTPS, security headers, email settings and an audit of real pages." },
+      { title: "Public records", text: "Your domain, ICO registration and app store listings." },
+    ],
+  },
+  {
+    group: "Watches it for you",
+    items: [
+      { title: "Every change", text: "Checked again after every merge, and every day." },
+      { title: "New rules", text: "Privacy, AI and app store rule changes added as they happen." },
+      { title: "Alerts", text: "Phone, Slack, Discord or email, only when something new appears." },
+      { title: "Settings outside your code", text: "Optional read-only Supabase and Stripe checks." },
+    ],
+  },
+  {
+    group: "Helps you fix it",
+    items: [
+      { title: "One fix prompt", text: "Paste it into Claude, Cursor, Lovable or Bolt and it makes the changes." },
+      { title: "Inside your coding agent", text: "Your agent reads results and checks code before you merge." },
+      { title: "Proof it's fixed", text: "Every check confirms what's fixed, with a record of what changed." },
+      { title: "Read-only", text: "We never change your code, database or settings." },
+    ],
+  },
+];
+
+// The live database test, told as what it gets people.
+const LIVE_OUTCOMES = [
+  { title: "Know if your users' data is exposed", text: "See exactly what a stranger could read, like emails, phone numbers, messages and uploaded files." },
+  { title: "Catch what your code doesn't show", text: "Changed a rule in your Supabase or Firebase dashboard? Your code won't show it. Your daily test will." },
+  { title: "Close it in one prompt", text: "Paste the fix into your AI builder. The next test proves it's locked down." },
+];
+
+const STEPS = [
+  {
+    title: "Connect GitHub",
+    text: "Sign in, choose the repository your code lives in and start Monitoring. Access is read-only, and you pick exactly which repositories we see.",
+  },
+  {
+    title: "We run every check",
+    text: "BreachFlag reads your code and its history, visits your live site and checks public records. Then it keeps watching every change.",
+  },
+  {
+    title: "Fix it with your AI",
+    text: "Each issue says why it matters and how to fix it. Copy one prompt into Claude, Cursor, Lovable or Bolt and it makes the changes. Your next check confirms it's fixed.",
+  },
+];
+
+const ARROW_LINK =
+  "text-base font-medium underline decoration-red-600 decoration-2 underline-offset-[6px] hover:decoration-white focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600";
+
+export function LiveTestSection({ title = "Find out what strangers can see" }: { title?: string }) {
+  return (
+    <section id="live-test">
+      <div className={`${CONTAINER} py-12 sm:py-24`}>
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-16">
+          <div>
+            <h2 className={H2}>{title}</h2>
+            <p className="mt-3 max-w-xl text-base leading-relaxed text-zinc-600 sm:mt-4 sm:text-lg dark:text-zinc-400">
+              BreachFlag tests your live app as a logged-out visitor, with the same public key your site
+              gives everyone. If your users&rsquo; data is exposed, you find out first, with proof and the fix.
+            </p>
+            <ul className="mt-6 space-y-4 sm:mt-8">
+              {LIVE_OUTCOMES.map((o) => (
+                <li key={o.title} className="flex gap-3">
+                  <span aria-hidden="true" className="beacon mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-red-600" />
+                  <div>
+                    <h3 className="font-semibold">{o.title}</h3>
+                    <p className="mt-0.5 text-sm leading-relaxed text-zinc-400 sm:text-base">{o.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <figure className="glass rounded-2xl p-4 sm:p-6" aria-label="Example live test result">
+            <figcaption className="flex items-center justify-between gap-3 text-xs text-zinc-500">
+              <span>Live test, logged out</span>
+              <span>Example</span>
+            </figcaption>
+            <p className="mt-4 flex items-start gap-2 font-semibold sm:text-lg">
+              <span aria-hidden="true" className="mt-0.5 text-red-500">&#9873;</span>
+              Anyone can read email addresses and phone numbers from your database
+            </p>
+            <p className="mt-1 text-xs text-red-500">High / Security</p>
+            <dl className="mt-4 divide-y divide-white/10 rounded-lg text-xs glass-inset sm:text-sm">
+              {[
+                ["profiles", "1,240 rows", "emails, phones"],
+                ["messages", "8,912 rows", "messages"],
+                ["products", "36 rows", "no personal data"],
+              ].map(([table, rows, what]) => (
+                <div key={table} className="flex items-center justify-between gap-3 px-3 py-2">
+                  <dt className="font-mono text-zinc-200">{table}</dt>
+                  <dd className="text-right text-zinc-400">
+                    {rows} <span className="text-zinc-600">&middot;</span> {what}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-4 text-xs leading-relaxed text-zinc-500">
+              We count rows and never download them. Then you get one prompt that locks the tables down,
+              and the next test confirms it.
+            </p>
+          </figure>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function EverythingSection() {
+  return (
+    <section id="everything">
+      <div className={`${CONTAINER} py-12 sm:py-24`}>
+        <h2 className={H2}>Everything BreachFlag does</h2>
+        <div className="mt-6 grid gap-x-8 gap-y-7 sm:mt-10 sm:grid-cols-2 sm:gap-y-8 lg:grid-cols-4">
+          {CAPABILITIES.map((g) => (
+            <div key={g.group}>
+              <h3 className="border-b border-red-600/60 pb-2 text-sm font-semibold uppercase tracking-wide text-zinc-300">{g.group}</h3>
+              <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-1">
+                {g.items.map((c) => (
+                  <li key={c.title}>
+                    <p className="text-sm font-semibold sm:text-base">{c.title}</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-zinc-400 sm:text-sm">{c.text}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <p className="mt-8 sm:mt-10">
+          <Link href="/checks" className={ARROW_LINK}>
+            See all {CATALOG.length} checks &rarr;
+          </Link>
+        </p>
+      </div>
+    </section>
+  );
+}
+
+export function HowItWorksSection() {
+  return (
+    <section>
+      <div className={`${CONTAINER} py-12 sm:py-24`}>
+        <h2 className={H2}>How it works</h2>
+        <ol className="mt-6 grid gap-5 sm:mt-10 md:grid-cols-3 md:gap-10">
+          {STEPS.map((step, i) => (
+            <li key={step.title} className="flex gap-4 md:block">
+              <span
+                aria-hidden="true"
+                className="step-glow flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-red-600/70 text-sm font-semibold text-red-500 md:h-10 md:w-10 md:text-lg"
+              >
+                {i + 1}
+              </span>
+              <div>
+                <h3 className="text-base font-semibold md:mt-5 md:text-xl">{step.title}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-zinc-600 md:mt-2 md:text-base dark:text-zinc-400">{step.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-8 sm:mt-10">
+          <Link href="/how-it-works" className={ARROW_LINK}>
+            See how it works in detail &rarr;
+          </Link>
+        </p>
+        <p className="mt-6 max-w-2xl text-sm text-zinc-500 sm:mt-10 sm:text-base">
+          Built in Lovable or Base44?{" "}
+          <Link href="/login?guide=open" className="underline underline-offset-4 hover:text-zinc-300">
+            Link it to GitHub in 3 steps
+          </Link>
+        </p>
+      </div>
+    </section>
+  );
+}
+
+export function FaqSection({ items }: { items: { q: string; a: string }[] }) {
+  return (
+    <section id="faq" className="scroll-mt-8">
+      <div className={`${CONTAINER} py-12 sm:py-24`}>
+        <h2 className={`max-w-2xl ${H2}`}>Questions</h2>
+        <div className="mt-6 max-w-3xl divide-y divide-zinc-200 border-y border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
+          {items.map((item) => (
+            <details key={item.q} className="group py-4">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-base font-medium sm:text-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 [&::-webkit-details-marker]:hidden">
+                {item.q}
+                <span aria-hidden="true" className="shrink-0 text-xl text-zinc-500 transition-transform group-open:rotate-45">+</span>
+              </summary>
+              <p className="mt-3 leading-relaxed text-zinc-600 dark:text-zinc-400">{item.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function FinalCta() {
+  return (
+    <section>
+      <div className={`${CONTAINER} flex flex-col items-start gap-8 py-20 sm:flex-row sm:items-center sm:justify-between`}>
+        <h2 className={`max-w-xl ${H2}`}>Find the problems before a regulator, or an attacker, does.</h2>
+        <div>
+          <GitHubButton />
+          <TermsNote className="mt-3" />
+        </div>
+      </div>
+    </section>
+  );
+}
